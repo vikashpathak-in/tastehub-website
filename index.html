@@ -638,10 +638,33 @@ footer a{color:#FFFFFF;text-decoration:underline}
 
 
 <style id="tastehub-home-banner-style">.tastehub-home-banner{width:min(100% - 32px,1440px);margin:18px auto 22px;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(16,47,85,.14)}.tastehub-home-banner img{display:block;width:100%;height:auto;max-height:390px;object-fit:cover}@media(max-width:640px){.tastehub-home-banner{width:calc(100% - 20px);margin:10px auto 14px;border-radius:12px}.tastehub-home-banner img{min-height:180px;object-fit:cover;object-position:left center}}</style>
+<style id="tastehub-slideshow-style">
+ .tastehub-slideshow{position:relative;width:min(100% - 32px,1440px);margin:18px auto 22px;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(16,47,85,.16);background:#173d3b;isolation:isolate}
+ .tastehub-slides{position:relative;aspect-ratio:20/7;min-height:210px}
+ .tastehub-slide{position:absolute;inset:0;display:block;opacity:0;visibility:hidden;transition:opacity .65s ease;pointer-events:none}
+ .tastehub-slide.is-active{opacity:1;visibility:visible;pointer-events:auto}
+ .tastehub-slide img{display:block;width:100%;height:100%;object-fit:cover}
+ .tastehub-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(8,20,38,.5);color:#fff;font-size:20px;cursor:pointer;z-index:2}
+ .tastehub-prev{left:16px}.tastehub-next{right:16px}
+ .tastehub-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+ .tastehub-dot{width:10px;height:10px;padding:0;border:1px solid #fff;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer}
+ .tastehub-dot.is-active{width:25px;border-radius:8px;background:#fff}
+ .tastehub-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ @media(max-width:640px){.tastehub-slideshow{width:calc(100% - 20px);margin:10px auto 14px;border-radius:12px}.tastehub-slides{aspect-ratio:4/3;min-height:190px}.tastehub-slide img{object-fit:cover}.tastehub-arrow{width:34px;height:34px;font-size:16px}.tastehub-prev{left:8px}.tastehub-next{right:8px}}
+ @media(prefers-reduced-motion:reduce){.tastehub-slide{transition:none}}
+ </style>
 </head>
 <body>
 <!-- TasteHub branded homepage banner -->
-<section class="tastehub-home-banner" aria-label="TasteHub services"><img src="images/tastehub-home-banner.svg" alt="TasteHub: Fresh, Home-Style Vegetarian Meals.. Breakfast • Lunch • Snacks • Dinner | Homemade with care" fetchpriority="high"></section>
+<section class="tastehub-home-banner tastehub-slideshow" aria-label="TasteHub featured services" aria-roledescription="carousel">
+ <div class="tastehub-slides">
+  <a class="tastehub-slide is-active" href="#services" aria-label="Fresh, Home-Style Vegetarian Meals"><img src="images/tastehub-slideshow-1.svg" alt="TasteHub: Fresh, Home-Style Vegetarian Meals. Everyday meals prepared with care" fetchpriority="high"><span class="tastehub-sr">Fresh, Home-Style Vegetarian Meals</span></a>
+  <a class="tastehub-slide" href="#services" aria-label="Good Food, Made for Your Routine"><img src="images/tastehub-slideshow-2.svg" alt="TasteHub: Good Food, Made for Your Routine. Simple meal options for busy days" loading="lazy"><span class="tastehub-sr">Good Food, Made for Your Routine</span></a>
+  <a class="tastehub-slide" href="#contact" aria-label="Your Daily Meal, Sorted"><img src="images/tastehub-slideshow-3.svg" alt="TasteHub: Your Daily Meal, Sorted. Choose convenient meals and subscriptions" loading="lazy"><span class="tastehub-sr">Your Daily Meal, Sorted</span></a>
+ </div>
+ <button class="tastehub-arrow tastehub-prev" type="button" aria-label="Previous slide">&#10094;</button><button class="tastehub-arrow tastehub-next" type="button" aria-label="Next slide">&#10095;</button>
+ <div class="tastehub-dots" aria-label="Choose slide"><button type="button" class="tastehub-dot is-active" aria-label="Show slide 1" aria-current="true"></button><button type="button" class="tastehub-dot" aria-label="Show slide 2" aria-current="false"></button><button type="button" class="tastehub-dot" aria-label="Show slide 3" aria-current="false"></button></div>
+ <span class="tastehub-sr" aria-live="polite">Fresh, Home-Style Vegetarian Meals</span></section>
 
 
 
@@ -1685,5 +1708,8 @@ window.addEventListener('appinstalled', () => {
 
 <section aria-label="Browse the knowledge centre" style="max-width:980px;margin:12px auto 34px;padding:0 18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif"><div style="text-align:center;padding:16px 12px"><a href="blogs.html" style="display:inline-block;border:1px solid #b9ccdc;border-radius:999px;padding:10px 17px;color:#174f7a;text-decoration:none;font-weight:800">Browse all articles &amp; guides →</a></div></section>
 
+<script id="tastehub-slideshow-script">
+ (()=>{const root=document.querySelector('.tastehub-slideshow');if(!root)return;const slides=[...root.querySelectorAll('.tastehub-slide')],dots=[...root.querySelectorAll('.tastehub-dot')];let index=0,timer=null;const show=n=>{index=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.classList.toggle('is-active',i===index));dots.forEach((el,i)=>{el.classList.toggle('is-active',i===index);el.setAttribute('aria-current',i===index?'true':'false')})};const stop=()=>{if(timer)clearInterval(timer);timer=null};const start=()=>{stop();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(index+1),5000)};root.querySelector('.tastehub-prev').addEventListener('click',()=>{show(index-1);start()});root.querySelector('.tastehub-next').addEventListener('click',()=>{show(index+1);start()});dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);start()}));root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);let touchX=0;root.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX},{passive:true});root.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45){show(index+(dx<0?1:-1));start()}},{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():start());start()})();
+ </script>
 </body>
 </html>
