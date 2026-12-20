@@ -706,7 +706,7 @@ footer a{color:#FFFFFF;text-decoration:underline}
   </div>
 </nav>
 
-<!-- Daily menu content using the existing TasteHub menu-card styling -->
+<!-- Live daily menu loaded from the same Google Sheets API used by TasteHub Admin -->
 <section id="menu-section" class="section" aria-labelledby="today-menu-title">
   <div class="section-header">
     <div>
@@ -715,35 +715,61 @@ footer a{color:#FFFFFF;text-decoration:underline}
       <p>Please order lunch before 12:00 PM.</p>
     </div>
   </div>
-  <div class="menu-grid">
-    <article class="menu-card">
-      <div class="mc-img" aria-hidden="true">🍛</div>
-      <div class="mc-left">
-        <div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Lunch · Plain rice with kadhi, aloo parwal curry and papad</span></div>
-        <div class="mc-price">₹160</div>
-        <p class="menu-note">Please order before 12:00 PM.</p>
-      </div>
-      <div class="mc-right"><a class="add-btn" href="https://wa.me/919632035612?text=Hello%20TasteHub%2C%20I%20would%20like%20to%20order%20lunch%3A%20Plain%20rice%20with%20kadhi%2C%20aloo%20parwal%20curry%20and%20papad%20%E2%80%93%20Rs.%20160." target="_blank" rel="noopener">Order</a></div>
-    </article>
-    <article class="menu-card">
-      <div class="mc-img" aria-hidden="true">🥣</div>
-      <div class="mc-left">
-        <div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Snacks · Sabudana vada (4 pieces) with chutney</span></div>
-        <div class="mc-price">₹80</div>
-      </div>
-      <div class="mc-right"><a class="add-btn" href="https://wa.me/919632035612?text=Hello%20TasteHub%2C%20I%20would%20like%20to%20order%20sabudana%20vada%20(4%20pieces)%20with%20chutney%20%E2%80%93%20Rs.%2080." target="_blank" rel="noopener">Order</a></div>
-    </article>
-    <article class="menu-card">
-      <div class="mc-img" aria-hidden="true">🍽️</div>
-      <div class="mc-left">
-        <div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Dinner · Pav Bhaji (6 pieces)</span></div>
-        <div class="mc-price">₹130</div>
-      </div>
-      <div class="mc-right"><a class="add-btn" href="https://wa.me/919632035612?text=Hello%20TasteHub%2C%20I%20would%20like%20to%20order%20Pav%20Bhaji%20(6%20pieces)%20%E2%80%93%20Rs.%20130." target="_blank" rel="noopener">Order</a></div>
-    </article>
+  <div class="menu-grid" id="liveMenuGrid" aria-live="polite">
+    <p class="menu-note">Loading today's menu...</p>
   </div>
   <p class="menu-note" style="margin-top:14px">Delivery available through Rapido or Porter, or choose society pickup.</p>
 </section>
+<script>
+(async function loadTasteHubLiveMenu() {
+  const API = "https://script.google.com/macros/s/AKfycbw9-76VMjCdoxDoVP1cR8a9FahAoDApO47zPqpE8aSMN1os0KR6S-JszGnNTX_j4CJJ/exec";
+  const grid = document.getElementById("liveMenuGrid");
+  const orderNumber = "919632035612";
+  const meals = [
+    { key: "breakfast", label: "Breakfast", icon: "🌅" },
+    { key: "lunch", label: "Lunch", icon: "🍛" },
+    { key: "snacks", label: "Snacks", icon: "🥣" },
+    { key: "dinner", label: "Dinner", icon: "🍽️" }
+  ];
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[ch]));
+  try {
+    const response = await fetch(API, { cache: "no-store" });
+    if (!response.ok) throw new Error("Menu service unavailable");
+    const menu = await response.json();
+    const cards = [];
+    meals.forEach(meal => {
+      const items = (menu[meal.key]?.items || []).filter(item => item.available === true);
+      items.forEach(item => {
+        const title = String(item.name || "");
+        const quantity = item.quantity ? " · " + String(item.quantity) : "";
+        const message = "Hello TasteHub, I would like to order " + meal.label + ": " + title +
+          (item.quantity ? " (" + item.quantity + ")" : "") + " – Rs. " + item.price + ".";
+        const orderUrl = "https://wa.me/" + orderNumber + "?text=" + encodeURIComponent(message);
+        cards.push(
+          '<article class="menu-card">' +
+            '<div class="mc-img" aria-hidden="true">' + meal.icon + '</div>' +
+            '<div class="mc-left">' +
+              '<div class="mc-top"><span class="veg-dot"></span><span class="mc-name">' +
+                escapeHtml(meal.label + " · " + title + quantity) +
+              '</span></div>' +
+              '<div class="mc-price">₹' + escapeHtml(item.price) + '</div>' +
+            '</div>' +
+            '<div class="mc-right"><a class="add-btn" href="' + orderUrl +
+              '" target="_blank" rel="noopener noreferrer">Order</a></div>' +
+          '</article>'
+        );
+      });
+    });
+    grid.innerHTML = cards.length
+      ? cards.join("")
+      : '<p class="menu-note">No items are marked available today. Please check back soon.</p>';
+  } catch (error) {
+    grid.innerHTML = '<p class="menu-note">Unable to load today\'s menu right now. Please contact us on WhatsApp to confirm availability.</p>';
+  }
+})();
+</script>
 
 <!-- Four-category TasteHub promotional advertisements -->
 <section aria-label="Featured article" style="max-width:980px;margin:18px auto 28px;padding:0 18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif"><div style="background:#eef6fb;border:1px solid #cbdde9;border-radius:14px;padding:18px 20px"><div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#27618f;margin-bottom:5px">New guide · 14 December 2026</div><h2 style="font-size:20px;line-height:1.3;margin:0 0 7px;color:#163a59">A Practical Vegetarian Meal-Prep Plan: Prepare Components, Not Every Meal</h2><p style="margin:0 0 12px;color:#536b80;font-size:14px">Prepare versatile vegetarian ingredients for quicker meals, balanced plates and safer storage.</p><a href="blog-balanced-vegetarian-meal-prep-components-2026-12-14.html" style="display:inline-block;background:#174f7a;color:#fff;text-decoration:none;font-weight:750;padding:10px 15px;border-radius:9px">Read the guide →</a><p style="margin:12px 0 0;color:#536b80;font-size:13px">Vegetarian recipes, meal planning and evidence-aware nutrition guidance without food judgement.</p></div></section>
