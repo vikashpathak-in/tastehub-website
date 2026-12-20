@@ -708,17 +708,15 @@ footer a{color:#FFFFFF;text-decoration:underline}
 
 <!-- Live daily menu loaded from the same Google Sheets API used by TasteHub Admin -->
 <section id="menu-section" class="section" aria-labelledby="today-menu-title">
-  <div class="section-header">
-    <div>
-      <p class="section-eyebrow">Freshly prepared today</p>
-      <h2 id="today-menu-title">Today's Menu</h2>
-      <p>Please order lunch before 12:00 PM.</p>
+  <div class="wrap">
+    <p class="section-label">Freshly prepared today</p>
+    <h2 class="section-title" id="today-menu-title">Today's Menu</h2>
+    <p class="section-sub">Please order lunch before 12:00 PM.</p>
+    <div class="menu-grid" id="liveMenuGrid" aria-live="polite">
+      <p class="section-sub">Loading today's menu...</p>
     </div>
+    <p class="section-sub" style="margin-top:16px;margin-bottom:0">Delivery available through Rapido or Porter, or choose society pickup.</p>
   </div>
-  <div class="menu-grid" id="liveMenuGrid" aria-live="polite">
-    <p class="menu-note">Loading today's menu...</p>
-  </div>
-  <p class="menu-note" style="margin-top:14px">Delivery available through Rapido or Porter, or choose society pickup.</p>
 </section>
 <script>
 (async function loadTasteHubLiveMenu() {
@@ -734,25 +732,32 @@ footer a{color:#FFFFFF;text-decoration:underline}
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   }[ch]));
+  const isAvailable = value => value === true || value === 1 ||
+    ["true", "yes", "1", "available", "on"].includes(String(value ?? "").trim().toLowerCase());
+
   try {
     const response = await fetch(API, { cache: "no-store" });
-    if (!response.ok) throw new Error("Menu service unavailable");
+    if (!response.ok) throw new Error("Menu service returned " + response.status);
     const menu = await response.json();
+    if (!menu || typeof menu !== "object") throw new Error("Invalid menu response");
+
     const cards = [];
     meals.forEach(meal => {
-      const items = (menu[meal.key]?.items || []).filter(item => item.available === true);
-      items.forEach(item => {
-        const title = String(item.name || "");
-        const quantity = item.quantity ? " · " + String(item.quantity) : "";
+      const items = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
+      items.filter(item => item && isAvailable(item.available)).forEach(item => {
+        const title = String(item.name || "").trim();
+        if (!title) return;
+        const quantity = String(item.quantity || "").trim();
+        const displayName = meal.label + " · " + title + (quantity ? " · " + quantity : "");
         const message = "Hello TasteHub, I would like to order " + meal.label + ": " + title +
-          (item.quantity ? " (" + item.quantity + ")" : "") + " – Rs. " + item.price + ".";
+          (quantity ? " (" + quantity + ")" : "") + " – Rs. " + item.price + ".";
         const orderUrl = "https://wa.me/" + orderNumber + "?text=" + encodeURIComponent(message);
         cards.push(
           '<article class="menu-card">' +
             '<div class="mc-img" aria-hidden="true">' + meal.icon + '</div>' +
             '<div class="mc-left">' +
               '<div class="mc-top"><span class="veg-dot"></span><span class="mc-name">' +
-                escapeHtml(meal.label + " · " + title + quantity) +
+                escapeHtml(displayName) +
               '</span></div>' +
               '<div class="mc-price">₹' + escapeHtml(item.price) + '</div>' +
             '</div>' +
@@ -762,11 +767,13 @@ footer a{color:#FFFFFF;text-decoration:underline}
         );
       });
     });
+
     grid.innerHTML = cards.length
       ? cards.join("")
-      : '<p class="menu-note">No items are marked available today. Please check back soon.</p>';
+      : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
   } catch (error) {
-    grid.innerHTML = '<p class="menu-note">Unable to load today\'s menu right now. Please contact us on WhatsApp to confirm availability.</p>';
+    console.error("TasteHub menu load failed:", error);
+    grid.innerHTML = '<p class="section-sub">Unable to load today\'s menu right now. Please contact us on WhatsApp to confirm availability.</p>';
   }
 })();
 </script>
