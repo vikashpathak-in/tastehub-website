@@ -747,7 +747,11 @@ async function loadTasteHubLiveMenu() {
     const menu = await response.json();
     if (!menu || typeof menu !== "object") throw new Error("Invalid menu response");
     const nextItems = [];
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const orderCutoffs = {breakfast:10*60, lunch:12*60, snacks:16*60, dinner:21*60};
     meals.forEach(meal => {
+      if (currentMinutes >= orderCutoffs[meal.key]) return;
       const rows = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
       rows.forEach((item, rowIndex) => {
         if (!item || !tasteAvailable(item.available)) return;
@@ -759,6 +763,8 @@ async function loadTasteHubLiveMenu() {
       });
     });
     tasteMenuItems = nextItems;
+    const menuSection = document.getElementById("menu-section");
+    menuSection.hidden = tasteMenuItems.length === 0;
     grid.innerHTML = tasteMenuItems.length ? tasteMenuItems.map(item => {
       const qty = tasteMenuCart.get(item.id) || 0;
       const control = qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
@@ -767,6 +773,7 @@ async function loadTasteHubLiveMenu() {
     updateTasteCartButton();
   } catch (error) {
     console.error("TasteHub menu load failed:", error);
+    document.getElementById("menu-section").hidden = false;
     grid.innerHTML = '<p class="section-sub">Unable to load today\'s menu right now. Please contact us on WhatsApp to confirm availability.</p>';
   }
 }
@@ -831,6 +838,7 @@ function submitTasteOrder(event) {
   window.open('https://wa.me/'+TASTE_WA+'?text='+encodeURIComponent(message),'_blank','noopener');
 }
 loadTasteHubLiveMenu();
+setInterval(loadTasteHubLiveMenu, 60 * 1000);
 </script>
 
 <!-- Single latest TasteHub article -->
