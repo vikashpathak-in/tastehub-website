@@ -706,6 +706,19 @@ footer a{color:#FFFFFF;text-decoration:underline}
   </div>
 </nav>
 
+<!-- Tomorrow's breakfast menu -->
+<section id="tomorrow-breakfast" class="section" aria-labelledby="tomorrow-breakfast-title">
+  <div class="wrap">
+    <p class="section-label">Monday · 21 December 2026</p>
+    <h2 class="section-title" id="tomorrow-breakfast-title">Tomorrow's Breakfast</h2>
+    <div class="menu-grid">
+      <article class="menu-card"><div class="mc-img" aria-hidden="true">🥣</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Sabudana Khichdi</span></div><div class="mc-price">₹110</div></div></article>
+      <article class="menu-card"><div class="mc-img" aria-hidden="true">🍛</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Plain Puri (4 pieces) with Aloo Curry</span></div><div class="mc-price">₹130</div><p class="section-sub" style="margin:5px 0 0">Extra puri: ₹15 each</p></div></article>
+    </div>
+    <p class="section-sub" style="margin-top:16px">Delivery time: 7:00 AM–9:00 AM · Please order before 7:00 AM.</p>
+  </div>
+</section>
+
 <!-- Live daily menu loaded from the same Google Sheets API used by TasteHub Admin -->
 <section id="menu-section" class="section" aria-labelledby="today-menu-title">
   <div class="wrap">
@@ -726,6 +739,15 @@ footer a{color:#FFFFFF;text-decoration:underline}
   </div>
 </div>
 <script>
+function updateTomorrowBreakfastVisibility() {
+  const parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map(part => [part.type,part.value]));
+  const section = document.getElementById("tomorrow-breakfast");
+  if (section) section.hidden = value.year > "2026" || (value.year === "2026" && (value.month > "12" || (value.month === "12" && (value.day > "21" || (value.day === "21" && Number(value.hour)*60+Number(value.minute) >= 420)))));
+}
+updateTomorrowBreakfastVisibility();
+setInterval(updateTomorrowBreakfastVisibility, 60 * 1000);
+
 const TASTE_MENU_API = "https://script.google.com/macros/s/AKfycbw9-76VMjCdoxDoVP1cR8a9FahAoDApO47zPqpE8aSMN1os0KR6S-JszGnNTX_j4CJJ/exec";
 const TASTE_WA = "919632035612";
 let tasteMenuItems = [];
