@@ -718,64 +718,119 @@ footer a{color:#FFFFFF;text-decoration:underline}
     <p class="section-sub" style="margin-top:16px;margin-bottom:0">Delivery available through Rapido or Porter, or choose society pickup.</p>
   </div>
 </section>
+<button class="cart-fab" id="menuCartFab" type="button" onclick="openMenuCart()">🛒 View Cart <span class="badge" id="menuCartCount">0</span></button>
+<div class="modal-overlay" id="menuCartOverlay" onclick="if(event.target===this)closeMenuCart()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="menuCartTitle">
+    <div class="modal-head"><h3 id="menuCartTitle">Your Order</h3><button class="close-btn" type="button" onclick="closeMenuCart()" aria-label="Close cart">×</button></div>
+    <div class="modal-body" id="menuCartBody"></div>
+  </div>
+</div>
 <script>
-(async function loadTasteHubLiveMenu() {
-  const API = "https://script.google.com/macros/s/AKfycbw9-76VMjCdoxDoVP1cR8a9FahAoDApO47zPqpE8aSMN1os0KR6S-JszGnNTX_j4CJJ/exec";
-  const grid = document.getElementById("liveMenuGrid");
-  const orderNumber = "919632035612";
-  const meals = [
-    { key: "breakfast", label: "Breakfast", icon: "🌅" },
-    { key: "lunch", label: "Lunch", icon: "🍛" },
-    { key: "snacks", label: "Snacks", icon: "🥣" },
-    { key: "dinner", label: "Dinner", icon: "🍽️" }
-  ];
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  }[ch]));
-  const isAvailable = value => value === true || value === 1 ||
-    ["true", "yes", "1", "available", "on"].includes(String(value ?? "").trim().toLowerCase());
+const TASTE_MENU_API = "https://script.google.com/macros/s/AKfycbw9-76VMjCdoxDoVP1cR8a9FahAoDApO47zPqpE8aSMN1os0KR6S-JszGnNTX_j4CJJ/exec";
+const TASTE_WA = "919632035612";
+let tasteMenuItems = [];
+const tasteMenuCart = new Map();
+const tasteEscape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const tasteAvailable = value => value === true || value === 1 || ["true","yes","1","available","on"].includes(String(value ?? "").trim().toLowerCase());
 
+async function loadTasteHubLiveMenu() {
+  const grid = document.getElementById("liveMenuGrid");
+  const meals = [
+    {key:"breakfast",label:"Breakfast",icon:"🌅"},
+    {key:"lunch",label:"Lunch",icon:"🍛"},
+    {key:"snacks",label:"Snacks",icon:"🥣"},
+    {key:"dinner",label:"Dinner",icon:"🍽️"}
+  ];
   try {
-    const response = await fetch(API, { cache: "no-store" });
+    const response = await fetch(TASTE_MENU_API, {cache:"no-store"});
     if (!response.ok) throw new Error("Menu service returned " + response.status);
     const menu = await response.json();
     if (!menu || typeof menu !== "object") throw new Error("Invalid menu response");
-
-    const cards = [];
+    const nextItems = [];
     meals.forEach(meal => {
-      const items = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
-      items.filter(item => item && isAvailable(item.available)).forEach(item => {
-        const title = String(item.name || "").trim();
-        if (!title) return;
-        const quantity = String(item.quantity || "").trim();
-        const displayName = meal.label + " · " + title + (quantity ? " · " + quantity : "");
-        const message = "Hello TasteHub, I would like to order " + meal.label + ": " + title +
-          (quantity ? " (" + quantity + ")" : "") + " – Rs. " + item.price + ".";
-        const orderUrl = "https://wa.me/" + orderNumber + "?text=" + encodeURIComponent(message);
-        cards.push(
-          '<article class="menu-card">' +
-            '<div class="mc-img" aria-hidden="true">' + meal.icon + '</div>' +
-            '<div class="mc-left">' +
-              '<div class="mc-top"><span class="veg-dot"></span><span class="mc-name">' +
-                escapeHtml(displayName) +
-              '</span></div>' +
-              '<div class="mc-price">₹' + escapeHtml(item.price) + '</div>' +
-            '</div>' +
-            '<div class="mc-right"><a class="add-btn" href="' + orderUrl +
-              '" target="_blank" rel="noopener noreferrer">Order</a></div>' +
-          '</article>'
-        );
+      const rows = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
+      rows.forEach((item, rowIndex) => {
+        if (!item || !tasteAvailable(item.available)) return;
+        const name = String(item.name || "").trim();
+        if (!name) return;
+        const price = Number(String(item.price ?? "").replace(/[^0-9.]/g, ""));
+        const id = meal.key + "-" + rowIndex;
+        nextItems.push({id, meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0});
       });
     });
-
-    grid.innerHTML = cards.length
-      ? cards.join("")
-      : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
+    tasteMenuItems = nextItems;
+    grid.innerHTML = tasteMenuItems.length ? tasteMenuItems.map(item => {
+      const qty = tasteMenuCart.get(item.id) || 0;
+      const control = qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
+      return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+    }).join("") : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
+    updateTasteCartButton();
   } catch (error) {
     console.error("TasteHub menu load failed:", error);
     grid.innerHTML = '<p class="section-sub">Unable to load today\'s menu right now. Please contact us on WhatsApp to confirm availability.</p>';
   }
-})();
+}
+
+function changeTasteQty(id, delta) {
+  const next = Math.max(0, (tasteMenuCart.get(id) || 0) + delta);
+  if (next) tasteMenuCart.set(id, next); else tasteMenuCart.delete(id);
+  const item = tasteMenuItems.find(x => x.id === id);
+  const control = document.getElementById("taste-control-" + id);
+  if (item && control) {
+    control.innerHTML = next
+      ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+next+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div>'
+      : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">Add to Cart</button>';
+  }
+  updateTasteCartButton();
+  if (document.getElementById("menuCartOverlay").classList.contains("open")) renderTasteCart();
+}
+function tasteCartSummary() {
+  let count = 0, total = 0;
+  tasteMenuCart.forEach((qty,id) => { const item=tasteMenuItems.find(x=>x.id===id); if(item){count+=qty;total+=qty*item.price;} });
+  return {count,total};
+}
+function updateTasteCartButton() {
+  const {count}=tasteCartSummary(), fab=document.getElementById("menuCartFab");
+  document.getElementById("menuCartCount").textContent=count;
+  fab.classList.toggle("show", count>0);
+}
+function openMenuCart() {
+  document.getElementById("menuCartOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
+  renderTasteCart();
+}
+function closeMenuCart() {
+  document.getElementById("menuCartOverlay").classList.remove("open");
+  document.body.style.overflow="";
+}
+function renderTasteCart() {
+  const body=document.getElementById("menuCartBody"), {count,total}=tasteCartSummary();
+  if(!count){body.innerHTML='<div class="empty-cart"><div class="ec-icon">🛒</div><p>Your cart is empty.</p></div>';return;}
+  const rows=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{
+    const item=tasteMenuItems.find(x=>x.id===id); if(!item)return "";
+    return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name)+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
+  }).join("");
+  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option>Rapido</option><option>Porter</option><option>Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" type="submit">Continue to WhatsApp</button></form>';
+}
+function submitTasteOrder(event) {
+  event.preventDefault();
+  const name=document.getElementById("tasteName").value.trim();
+  const phone=document.getElementById("tastePhone").value.trim();
+  const digits=phone.replace(/\D/g,"");
+  if(!name || !(digits.length===10 || (digits.length===12 && digits.startsWith("91")))){alert("Please enter your name and a valid 10-digit Indian mobile number.");return;}
+  const delivery=document.getElementById("tasteDelivery").value;
+  const address=document.getElementById("tasteAddress").value.trim();
+  const notes=document.getElementById("tasteNotes").value.trim();
+  const {count,total}=tasteCartSummary();
+  const lines=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{const item=tasteMenuItems.find(x=>x.id===id);return item?'• '+item.meal+': '+item.name+' × '+qty+' = ₹'+(item.price*qty):'';}).filter(Boolean).join("\n");
+  let message='Hello TasteHub, I would like to place an order.\n\nName: '+name+'\nPhone: '+phone+'\nDelivery: '+delivery;
+  if(address) message+='\nAddress: '+address;
+  message+='\n\nItems:\n'+lines+'\n\nTotal items: '+count+'\nOrder total: ₹'+total;
+  if(notes) message+='\nNotes: '+notes;
+  message+='\n\nPlease confirm my order. Thank you.';
+  window.open('https://wa.me/'+TASTE_WA+'?text='+encodeURIComponent(message),'_blank','noopener');
+}
+loadTasteHubLiveMenu();
 </script>
 
 <!-- Four-category TasteHub promotional advertisements -->
