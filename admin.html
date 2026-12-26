@@ -85,7 +85,9 @@ button{
 
   <div id="loginScreen" class="login-box">
     <h2>🔒 TasteHub Admin</h2>
-    <label>Admin Password</label>
+    <label for="adminEmail">Admin Email ID</label>
+    <input type="email" id="adminEmail" value="tastehub.orders@gmail.com" readonly aria-readonly="true" autocomplete="username"/>
+    <label for="loginPass">Admin Password</label>
     <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"/>
     <button class="btn-primary" style="width:100%" onclick="login()">Login</button>
     <div class="status" id="loginStatus"></div>
