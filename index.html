@@ -782,7 +782,9 @@ async function loadTasteHubLiveMenu() {
         if (!name) return;
         const price = Number(String(item.price ?? "").replace(/[^0-9.]/g, ""));
         const id = meal.key + "-" + rowIndex;
-        nextItems.push({id, meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available:tasteAvailable(item.available)});
+        const available = tasteAvailable(item.available);
+        const tomorrowBreakfast = meal.key === "breakfast" && (item.tomorrow === true || ["true","yes","1"].includes(String(item.tomorrow ?? "").trim().toLowerCase()));
+        nextItems.push({id, meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available, tomorrow:tomorrowBreakfast, orderable:available || tomorrowBreakfast});
       });
     });
     tasteMenuItems = nextItems;
@@ -790,8 +792,8 @@ async function loadTasteHubLiveMenu() {
     menuSection.hidden = false;
     grid.innerHTML = tasteMenuItems.length ? tasteMenuItems.map(item => {
       const qty = tasteMenuCart.get(item.id) || 0;
-      const control = !item.available ? '<span class="section-sub">Currently unavailable</span>' : qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
-      return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">'+(item.available?'Available today':'Not available today')+'</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+      const control = !item.orderable ? '<span class="section-sub">Currently unavailable</span>' : qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
+      return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">'+(item.available?'Available today':item.tomorrow?'Available for tomorrow breakfast':'Not available today')+'</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
     }).join("") : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
     updateTasteCartButton();
   } catch (error) {
@@ -806,7 +808,7 @@ function changeTasteQty(id, delta) {
   if (next) tasteMenuCart.set(id, next); else tasteMenuCart.delete(id);
   const item = tasteMenuItems.find(x => x.id === id);
   const control = document.getElementById("taste-control-" + id);
-  if (item && control && item.available) {
+  if (item && control && item.orderable) {
     control.innerHTML = next
       ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+next+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div>'
       : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">Add to Cart</button>';
