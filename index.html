@@ -784,9 +784,11 @@ async function loadTasteHubLiveMenu() {
         const id = meal.key + "-" + rowIndex;
         const available = tasteAvailable(item.available);
         const tomorrowBreakfast = meal.key === "breakfast" && (item.tomorrow === true || ["true","yes","1"].includes(String(item.tomorrow ?? "").trim().toLowerCase()));
-        nextItems.push({id, meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available, tomorrow:tomorrowBreakfast, orderable:available || tomorrowBreakfast});
+        nextItems.push({id, row:Number(item.row || 0), meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available, tomorrow:tomorrowBreakfast, orderable:available || tomorrowBreakfast});
       });
     });
+    // Newest menu entries have the highest sheet row numbers, so show them first.
+    nextItems.sort((a, b) => b.row - a.row);
     tasteMenuItems = nextItems;
     const menuSection = document.getElementById("menu-section");
     menuSection.hidden = false;
