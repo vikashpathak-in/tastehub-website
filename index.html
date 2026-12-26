@@ -709,11 +709,10 @@ footer a{color:#FFFFFF;text-decoration:underline}
 <!-- Tomorrow's breakfast menu -->
 <section id="tomorrow-breakfast" class="section" aria-labelledby="tomorrow-breakfast-title">
   <div class="wrap">
-    <p class="section-label">Monday · 21 December 2026</p>
+    <p class="section-label">Sunday · 27 December 2026</p>
     <h2 class="section-title" id="tomorrow-breakfast-title">Tomorrow's Breakfast</h2>
     <div class="menu-grid">
-      <article class="menu-card"><div class="mc-img" aria-hidden="true">🥣</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Sabudana Khichdi</span></div><div class="mc-price">₹110</div></div></article>
-      <article class="menu-card"><div class="mc-img" aria-hidden="true">🍛</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Plain Puri (4 pieces) with Aloo Curry</span></div><div class="mc-price">₹130</div><p class="section-sub" style="margin:5px 0 0">Extra puri: ₹15 each</p></div></article>
+      <article class="menu-card"><div class="mc-img" aria-hidden="true">🥞</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">Methi Paratha (3 pieces) with Aloo Matar Curry</span></div><div class="mc-price">₹140</div><p class="section-sub" style="margin:5px 0 0">Extra paratha: ₹25 each</p></div></article>
     </div>
     <p class="section-sub" style="margin-top:16px">Delivery time: 7:00 AM–9:00 AM · Please order before 7:00 AM.</p>
   </div>
@@ -743,7 +742,7 @@ function updateTomorrowBreakfastVisibility() {
   const parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const value = Object.fromEntries(parts.map(part => [part.type,part.value]));
   const section = document.getElementById("tomorrow-breakfast");
-  if (section) section.hidden = value.year > "2026" || (value.year === "2026" && (value.month > "12" || (value.month === "12" && (value.day > "21" || (value.day === "21" && Number(value.hour)*60+Number(value.minute) >= 420)))));
+  if (section) section.hidden = value.year > "2026" || (value.year === "2026" && (value.month > "12" || (value.month === "12" && (value.day > "27" || (value.day === "27" && Number(value.hour)*60+Number(value.minute) >= 420)))));
 }
 updateTomorrowBreakfastVisibility();
 setInterval(updateTomorrowBreakfastVisibility, 60 * 1000);
@@ -786,7 +785,7 @@ async function loadTasteHubLiveMenu() {
     });
     tasteMenuItems = nextItems;
     const menuSection = document.getElementById("menu-section");
-    menuSection.hidden = tasteMenuItems.length === 0;
+    menuSection.hidden = false;
     grid.innerHTML = tasteMenuItems.length ? tasteMenuItems.map(item => {
       const qty = tasteMenuCart.get(item.id) || 0;
       const control = qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
