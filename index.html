@@ -768,11 +768,7 @@ async function loadTasteHubLiveMenu() {
     const menu = await response.json();
     if (!menu || typeof menu !== "object") throw new Error("Invalid menu response");
     const nextItems = [];
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const orderCutoffs = {breakfast:10*60, lunch:12*60, snacks:16*60, dinner:21*60};
     meals.forEach(meal => {
-      if (currentMinutes >= orderCutoffs[meal.key]) return;
       const rows = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
       rows.forEach((item, rowIndex) => {
         if (!item || !tasteAvailable(item.available)) return;
