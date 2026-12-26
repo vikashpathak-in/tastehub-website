@@ -777,12 +777,12 @@ async function loadTasteHubLiveMenu() {
     meals.forEach(meal => {
       const rows = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
       rows.forEach((item, rowIndex) => {
-        if (!item || !tasteAvailable(item.available)) return;
+        if (!item) return;
         const name = String(item.name || "").trim();
         if (!name) return;
         const price = Number(String(item.price ?? "").replace(/[^0-9.]/g, ""));
         const id = meal.key + "-" + rowIndex;
-        nextItems.push({id, meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0});
+        nextItems.push({id, meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available:tasteAvailable(item.available)});
       });
     });
     tasteMenuItems = nextItems;
@@ -790,8 +790,8 @@ async function loadTasteHubLiveMenu() {
     menuSection.hidden = false;
     grid.innerHTML = tasteMenuItems.length ? tasteMenuItems.map(item => {
       const qty = tasteMenuCart.get(item.id) || 0;
-      const control = qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
-      return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+      const control = !item.available ? '<span class="section-sub">Currently unavailable</span>' : qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
+      return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">'+(item.available?'Available today':'Not available today')+'</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
     }).join("") : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
     updateTasteCartButton();
   } catch (error) {
@@ -806,7 +806,7 @@ function changeTasteQty(id, delta) {
   if (next) tasteMenuCart.set(id, next); else tasteMenuCart.delete(id);
   const item = tasteMenuItems.find(x => x.id === id);
   const control = document.getElementById("taste-control-" + id);
-  if (item && control) {
+  if (item && control && item.available) {
     control.innerHTML = next
       ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+next+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div>'
       : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">Add to Cart</button>';
