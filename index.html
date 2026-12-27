@@ -721,7 +721,7 @@ footer a{color:#FFFFFF;text-decoration:underline}
     <div class="menu-grid" id="liveMenuGrid" aria-live="polite">
       <p class="section-sub">Loading today's menu...</p>
     </div>
-    <p class="section-sub" style="margin-top:16px;margin-bottom:0">Delivery available through Rapido or Porter, or choose society pickup.</p>
+    <p class="section-sub" style="margin-top:16px;margin-bottom:0">Delivery available through DigiDelivery, or choose society pickup.</p>
   </div>
 </section>
 <button class="cart-fab" id="menuCartFab" type="button" onclick="openMenuCart()">🛒 View Cart <span class="badge" id="menuCartCount">0</span></button>
@@ -823,7 +823,7 @@ function renderTasteCart() {
     const item=tasteMenuItems.find(x=>x.id===id); if(!item)return "";
     return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name)+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
   }).join("");
-  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option>Rapido</option><option>Porter</option><option>Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" type="submit">Continue to WhatsApp</button></form>';
+  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option value="DigiDelivery">DigiDelivery (TasteHub delivery)</option><option value="Society pickup">Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" type="submit">Continue to WhatsApp</button></form>';
 }
 function submitTasteOrder(event) {
   event.preventDefault();
@@ -836,7 +836,7 @@ function submitTasteOrder(event) {
   const notes=document.getElementById("tasteNotes").value.trim();
   const {count,total}=tasteCartSummary();
   const lines=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{const item=tasteMenuItems.find(x=>x.id===id);return item?'• '+item.meal+': '+item.name+' × '+qty+' = ₹'+(item.price*qty):'';}).filter(Boolean).join("\n");
-  let message='Hello TasteHub, I would like to place an order.\n\nName: '+name+'\nPhone: '+phone+'\nDelivery: '+delivery;
+  let message='Hello TasteHub, I would like to place an order.\n\nName: '+name+'\nPhone: '+phone+'\nDelivery: '+(delivery==='DigiDelivery'?'DigiDelivery (handled by TasteHub delivery team)':delivery);
   if(address) message+='\nAddress: '+address;
   message+='\n\nItems:\n'+lines+'\n\nTotal items: '+count+'\nOrder total: ₹'+total;
   if(notes) message+='\nNotes: '+notes;
