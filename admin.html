@@ -907,7 +907,9 @@ function renderOrders() {
         </div>
         <div style="font-size:13px;margin-top:7px"><b>${escapeHtml(o.customerName)}</b> · ${escapeHtml(o.mobile)}</div>
         <div style="font-size:12px;color:var(--muted);margin-top:4px">${escapeHtml(o.items)} · Qty: ${escapeHtml(o.quantity)}</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:4px">${escapeHtml(o.address)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px"><b>Delivery:</b> ${escapeHtml(o.deliveryOption || "Not specified")}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px"><b>Address / Flat:</b> ${escapeHtml(o.address || o.deliveryAddress || "Not provided")}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px"><b>Customer instructions:</b> ${escapeHtml(o.instructions || o.notes || "None")}</div>
         <div class="item-price" style="margin:7px 0">₹${Number(o.totalAmount || 0).toFixed(2)}</div>
         <div class="row">
           <div>
