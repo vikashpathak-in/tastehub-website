@@ -870,7 +870,7 @@ function submitTasteOrder(event) {
   const submitButton=document.getElementById("tasteSubmitButton");
   submitButton.disabled=true;
   submitButton.textContent="Submitting order…";
-  status.textContent="Recording your order in DigiDelivery and preparing WhatsApp…";
+  status.textContent="Submitting your order to TasteHub. Delivery will be arranged manually after review.";
   const postForm=document.createElement("form");
   postForm.method="POST";
   postForm.action="https://script.google.com/macros/s/AKfycbzdfq1J4pkr56hxvc15twYjyrFoiJPoWZSWTCm5k0CV4ek3iACVAyefY9SyWk69jVEO/exec";
@@ -880,19 +880,15 @@ function submitTasteOrder(event) {
   document.body.appendChild(postForm);
   postForm.submit();
   postForm.remove();
-  let message='Hello TasteHub, I have submitted an order.\n\nName: '+name+'\nPhone: '+phone+'\nDelivery: '+(delivery==='DigiDelivery'?'DigiDelivery (TasteHub delivery team)':delivery);
-  if(address) message+='\nAddress: '+address;
-  message+='\n\nItems:\n'+lines+'\n\nTotal items: '+count+'\nFood order total: ₹'+total;
-  if(notes) message+='\nNotes: '+notes;
-  message+='\n\nPlease confirm my order. Thank you.';
-  window.open('https://wa.me/'+TASTE_WA+'?text='+encodeURIComponent(message),'_blank','noopener');
+  // Orders are recorded for TasteHub to review. No delivery assignment,
+  // dispatch, or WhatsApp window is started automatically.
 }
 window.addEventListener("message",function(event){
   const frame=document.getElementById("tasteHubOrderFrame");
   if(event.source!==frame.contentWindow || !event.data || event.data.type!=="tastehub-order") return;
   const status=document.getElementById("tasteOrderStatus");
   const submitButton=document.getElementById("tasteSubmitButton");
-  if(status) status.textContent=event.data.success ? "Order recorded in DigiDelivery. Please send the prepared WhatsApp message so TasteHub can confirm your order." : "Automatic order recording failed. Please send the WhatsApp message and contact TasteHub to confirm.";
+  if(status) status.textContent=event.data.success ? "Order received by TasteHub. We will review it and contact you to confirm the order and delivery." : "We could not record the order automatically. Please contact TasteHub to confirm whether it was received.";
   if(submitButton){submitButton.disabled=false;submitButton.textContent="Submit order & continue to WhatsApp";}
 });
 loadTasteHubLiveMenu();
