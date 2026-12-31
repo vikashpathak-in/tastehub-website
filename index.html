@@ -159,7 +159,12 @@ header{
 .status-banner .sb-icon{font-size:18px}
 
 /* ── MENU GRID ── */
-.menu-grid{display:grid;gap:12px}
+.menu-grid{display:grid;gap:22px}
+.meal-group{display:grid;gap:10px}
+.meal-group-head{display:flex;align-items:center;gap:9px;padding:0 2px 3px;border-bottom:1px solid var(--border)}
+.meal-group-icon{font-size:20px}
+.meal-group-title{font-family:var(--display);font-size:19px;font-weight:700;color:var(--brown)}
+.meal-group-count{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:rgba(23,61,59,.06);padding:4px 9px;border-radius:99px}
 .menu-card{
   background:#fff;border:1px solid var(--border);border-radius:var(--rLg);
   padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -767,15 +772,20 @@ async function loadTasteHubLiveMenu() {
         nextItems.push({id, row:Number(item.row || 0), meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available, tomorrow:tomorrowBreakfast, orderable:available || tomorrowBreakfast});
       });
     });
-    // Show orderable items first; within each group, show the newest additions first.
-    nextItems.sort((a, b) => Number(b.orderable) - Number(a.orderable) || b.row - a.row);
+    // Keep the daily menu grouped by meal type, with orderable items first in each group.
+    nextItems.sort((a, b) => meals.findIndex(m => m.label === a.meal) - meals.findIndex(m => m.label === b.meal) || Number(b.orderable) - Number(a.orderable) || b.row - a.row);
     tasteMenuItems = nextItems;
     const menuSection = document.getElementById("menu-section");
     menuSection.hidden = false;
-    grid.innerHTML = tasteMenuItems.length ? tasteMenuItems.map(item => {
-      const qty = tasteMenuCart.get(item.id) || 0;
-      const control = !item.orderable ? '<span class="section-sub">Currently unavailable</span>' : qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
-      return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">'+(item.available?'Available today':item.tomorrow?'Available for tomorrow breakfast':'Not available today')+'</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+    grid.innerHTML = tasteMenuItems.length ? meals.map(meal => {
+      const items = tasteMenuItems.filter(item => item.meal === meal.label);
+      if (!items.length) return "";
+      const cards = items.map(item => {
+        const qty = tasteMenuCart.get(item.id) || 0;
+        const control = !item.orderable ? '<span class="section-sub">Currently unavailable</span>' : qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
+        return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">'+(item.available?'Available today':item.tomorrow?'Available for tomorrow breakfast':'Not available today')+'</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+      }).join("");
+      return '<section class="meal-group" aria-label="'+meal.label+' menu"><div class="meal-group-head"><span class="meal-group-icon" aria-hidden="true">'+meal.icon+'</span><h3 class="meal-group-title">'+meal.label+'</h3><span class="meal-group-count">'+items.length+' '+(items.length===1?'item':'items')+'</span></div>'+cards+'</section>';
     }).join("") : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
     updateTasteCartButton();
   } catch (error) {
