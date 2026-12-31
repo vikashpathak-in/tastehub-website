@@ -235,16 +235,34 @@ button{
         <h3>➕ Add Snack Item</h3>
         <label>Item Name</label>
         <input id="snackName" placeholder="e.g. Gujiya"/>
-        <label>Quantity / Portion (optional)</label>
-        <input id="snackQuantity" placeholder="e.g. 500 grams, 10 pieces, 1 pack"/>
-        <div class="row">
-          <div><label>Price (₹)</label><input id="snackPrice" type="number" placeholder="700"/></div>
-          <div><label>Category</label><input id="snackCategory" placeholder="Festive"/></div>
+        <div class="card" style="padding:14px;margin:8px 0 14px;background:#f8fbfa">
+          <h3 style="margin-bottom:8px">Size options (optional)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Choose one or more pack sizes. Each size is saved with its own price and availability.</p>
+          <div class="row">
+            <div>
+              <div class="check-row"><input type="checkbox" id="snack500Enabled"/><label style="margin:0">200 gm</label></div>
+              <label for="snack500Price">Price for 200 gm (₹)</label>
+              <input id="snack500Price" type="number" min="0" step="0.01" placeholder="Enter price"/>
+              <div class="check-row"><input type="checkbox" id="snack500Available" checked/><label style="margin:0">Available</label></div>
+            </div>
+            <div>
+              <div class="check-row"><input type="checkbox" id="snack1kgEnabled"/><label style="margin:0">400 gm</label></div>
+              <label for="snack1kgPrice">Price for 400 gm (₹)</label>
+              <input id="snack1kgPrice" type="number" min="0" step="0.01" placeholder="Enter price"/>
+              <div class="check-row"><input type="checkbox" id="snack1kgAvailable" checked/><label style="margin:0">Available</label></div>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="check-row"><input type="checkbox" id="snackOtherEnabled"/><label style="margin:0">Custom quantity</label></div>
+            <label for="snackOtherQuantity">Quantity / Portion</label>
+            <input id="snackOtherQuantity" placeholder="e.g. 10 pieces, 1 pack"/>
+            <label for="snackOtherPrice">Price (₹)</label>
+            <input id="snackOtherPrice" type="number" min="0" step="0.01" placeholder="Enter price"/>
+            <div class="check-row"><input type="checkbox" id="snackOtherAvailable" checked/><label style="margin:0">Available</label></div>
+          </div>
         </div>
-        <div class="check-row">
-          <input type="checkbox" id="snackAvailable" checked/>
-          <label style="margin:0">Available</label>
-        </div>
+        <label>Category</label>
+        <input id="snackCategory" placeholder="e.g. Festive, Namkeen, Sweets"/>
         <div class="img-up">
           <label>Food Photo (optional)</label>
           <input type="file" accept="image/png,image/jpeg,image/webp" id="snackFile" onchange="handleImg('snack')"/>
@@ -778,37 +796,49 @@ function renderSnackList() {
 
 async function addSnack() {
   const item = document.getElementById("snackName").value.trim();
-  const price = document.getElementById("snackPrice").value;
   const category = document.getElementById("snackCategory").value.trim();
-  const available = document.getElementById("snackAvailable").checked;
   const statusEl = document.getElementById("snackStatus");
   if (imgUploading) { statusEl.textContent = "Please wait, image is still uploading..."; statusEl.className = "status error"; return; }
-
-  if (!item || !price) {
-    statusEl.textContent = "Please fill item name and price";
-    statusEl.className = "status error";
-    return;
+  if (!item) {
+    statusEl.textContent = "Please enter the snack name.";
+    statusEl.className = "status error"; return;
   }
-  statusEl.textContent = "Adding..."; statusEl.className = "status";
-
-  const result = await callApi({
-    action: "addSnack", item, price: Number(price), category, available: available ? "Yes" : "No",
-    quantity: document.getElementById("snackQuantity").value.trim(),
-    image: document.getElementById("snackImage").value
-  });
-
-  if (result.success) {
-    statusEl.textContent = "✅ Snack added!"; statusEl.className = "status success";
-    document.getElementById("snackName").value = "";
-    document.getElementById("snackPrice").value = "";
-    document.getElementById("snackCategory").value = "";
-    document.getElementById("snackQuantity").value = "";
-    resetImg("snack");
-    await loadSnacksAdmin();
-  } else {
-    statusEl.textContent = "❌ " + (result.error || "Failed to add snack");
-    statusEl.className = "status error";
+  const variants = [];
+  if (document.getElementById("snack500Enabled").checked) variants.push({quantity:"200 gm",price:document.getElementById("snack500Price").value,available:document.getElementById("snack500Available").checked});
+  if (document.getElementById("snack1kgEnabled").checked) variants.push({quantity:"400 gm",price:document.getElementById("snack1kgPrice").value,available:document.getElementById("snack1kgAvailable").checked});
+  if (document.getElementById("snackOtherEnabled").checked) variants.push({quantity:document.getElementById("snackOtherQuantity").value.trim(),price:document.getElementById("snackOtherPrice").value,available:document.getElementById("snackOtherAvailable").checked});
+  if (!variants.length) {
+    statusEl.textContent = "Select at least one pack size or custom quantity.";
+    statusEl.className = "status error"; return;
   }
+  if (variants.some(v => !v.quantity || v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price) < 0)) {
+    statusEl.textContent = "Enter a quantity and valid price for every selected size.";
+    statusEl.className = "status error"; return;
+  }
+  statusEl.textContent = "Adding snack sizes...";
+  statusEl.className = "status";
+  const image = document.getElementById("snackImage").value;
+  let saved = 0;
+  for (const variant of variants) {
+    const result = await callApi({
+      action:"addSnack", item, price:Number(variant.price), category,
+      available:variant.available ? "Yes" : "No",
+      quantity:variant.quantity, image
+    });
+    if (!result.success) {
+      statusEl.textContent = "Saved " + saved + " sizes, but one entry failed: " + (result.error || "unknown error") + ". Refresh the list before retrying.";
+      statusEl.className = "status error";
+      await loadSnacksAdmin(); return;
+    }
+    saved++;
+  }
+  statusEl.textContent = "✅ Saved " + saved + " snack size(s).";
+  statusEl.className = "status success";
+  ["snackName","snackCategory","snack500Price","snack1kgPrice","snackOtherQuantity","snackOtherPrice"].forEach(id => document.getElementById(id).value = "");
+  ["snack500Enabled","snack1kgEnabled","snackOtherEnabled"].forEach(id => document.getElementById(id).checked = false);
+  ["snack500Available","snack1kgAvailable","snackOtherAvailable"].forEach(id => document.getElementById(id).checked = true);
+  resetImg("snack");
+  await loadSnacksAdmin();
 }
 
 async function editSnack(row) {
