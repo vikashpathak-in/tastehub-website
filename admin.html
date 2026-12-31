@@ -178,24 +178,19 @@ button{
       <div class="card">
         <h3>➕ Add Subscription Plan</h3>
         <label>Plan Name</label>
-        <input id="subName" placeholder="e.g. Weekly Plan"/>
-        <div class="row">
-          <div><label>Meals</label><input id="subMeals" type="number" placeholder="21"/></div>
-          <div><label>Duration</label><input id="subDuration" placeholder="per week"/></div>
-        </div>
-        <div class="row">
-          <div><label>Price (₹)</label><input id="subPrice" type="number" placeholder="2490"/></div>
-          <div>
-            <label style="margin-bottom:14px;display:block">&nbsp;</label>
-            <div class="check-row">
-              <input type="checkbox" id="subActive" checked/>
-              <label style="margin:0">Active</label>
-            </div>
-          </div>
-        </div>
+        <input id="subName" placeholder="e.g. Breakfast + Lunch Plan"/>
         <label>Description</label>
-        <input id="subDesc" placeholder="Breakfast + Lunch + Dinner"/>
-        <button class="btn-primary" onclick="addSubscription()">Add Plan</button>
+        <input id="subDesc" placeholder="e.g. Breakfast + Lunch + Dinner"/>
+        <div class="card" style="padding:14px;margin:8px 0 14px;background:#f8fbfa">
+          <h3 style="margin-bottom:8px">Plan options</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Add one or more duration options under the same plan name. Each option has its own meals, price and active status.</p>
+          <div class="row">
+            <div><div class="check-row"><input type="checkbox" id="subOption1" checked/><label style="margin:0">Option 1</label></div><label>Meals</label><input id="subMeals1" type="number" min="1" placeholder="21"/><label>Duration</label><input id="subDuration1" placeholder="1 week"/><label>Price (₹)</label><input id="subPrice1" type="number" min="0" step="0.01" placeholder="Enter price"/><div class="check-row"><input type="checkbox" id="subActive1" checked/><label style="margin:0">Active</label></div></div>
+            <div><div class="check-row"><input type="checkbox" id="subOption2"/><label style="margin:0">Option 2</label></div><label>Meals</label><input id="subMeals2" type="number" min="1" placeholder="42"/><label>Duration</label><input id="subDuration2" placeholder="2 weeks"/><label>Price (₹)</label><input id="subPrice2" type="number" min="0" step="0.01" placeholder="Enter price"/><div class="check-row"><input type="checkbox" id="subActive2" checked/><label style="margin:0">Active</label></div></div>
+          </div>
+          <div style="margin-top:12px"><div class="check-row"><input type="checkbox" id="subOption3"/><label style="margin:0">Option 3</label></div><div class="row"><div><label>Meals</label><input id="subMeals3" type="number" min="1" placeholder="84"/></div><div><label>Duration</label><input id="subDuration3" placeholder="1 month"/></div><div><label>Price (₹)</label><input id="subPrice3" type="number" min="0" step="0.01" placeholder="Enter price"/></div></div><div class="check-row"><input type="checkbox" id="subActive3" checked/><label style="margin:0">Active</label></div></div>
+        </div>
+        <button class="btn-primary" onclick="addSubscription()">Add Plan Options</button>
         <div class="status" id="subStatus"></div>
       </div>
       <div class="card">
@@ -209,18 +204,19 @@ button{
       <div class="card">
         <h3>➕ Add Party Package</h3>
         <label>Package Name</label>
-        <input id="partyName" placeholder="e.g. Silver"/>
-        <div class="row">
-          <div><label>Serves</label><input id="partyServes" type="number" placeholder="10"/></div>
-          <div><label>Price (₹)</label><input id="partyPrice" type="number" placeholder="1499"/></div>
-        </div>
+        <input id="partyName" placeholder="e.g. Silver Vegetarian Package"/>
         <label>Includes</label>
-        <input id="partyIncludes" placeholder="Rice, Dal, Paneer"/>
-        <div class="check-row">
-          <input type="checkbox" id="partyActive" checked/>
-          <label style="margin:0">Active</label>
+        <input id="partyIncludes" placeholder="Rice, Dal, Paneer, Roti"/>
+        <div class="card" style="padding:14px;margin:8px 0 14px;background:#f8fbfa">
+          <h3 style="margin-bottom:8px">Guest-size options</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Add one or more guest counts under the same package. Each option has its own price and active status.</p>
+          <div class="row">
+            <div><div class="check-row"><input type="checkbox" id="partyOption1" checked/><label style="margin:0">Option 1</label></div><label>Serves (guests)</label><input id="partyServes1" type="number" min="1" placeholder="10"/><label>Price (₹)</label><input id="partyPrice1" type="number" min="0" step="0.01" placeholder="Enter price"/><div class="check-row"><input type="checkbox" id="partyActive1" checked/><label style="margin:0">Active</label></div></div>
+            <div><div class="check-row"><input type="checkbox" id="partyOption2"/><label style="margin:0">Option 2</label></div><label>Serves (guests)</label><input id="partyServes2" type="number" min="1" placeholder="20"/><label>Price (₹)</label><input id="partyPrice2" type="number" min="0" step="0.01" placeholder="Enter price"/><div class="check-row"><input type="checkbox" id="partyActive2" checked/><label style="margin:0">Active</label></div></div>
+          </div>
+          <div style="margin-top:12px"><div class="check-row"><input type="checkbox" id="partyOption3"/><label style="margin:0">Option 3</label></div><div class="row"><div><label>Serves (guests)</label><input id="partyServes3" type="number" min="1" placeholder="30"/></div><div><label>Price (₹)</label><input id="partyPrice3" type="number" min="0" step="0.01" placeholder="Enter price"/></div></div><div class="check-row"><input type="checkbox" id="partyActive3" checked/><label style="margin:0">Active</label></div></div>
         </div>
-        <button class="btn-primary" onclick="addParty()">Add Package</button>
+        <button class="btn-primary" onclick="addParty()">Add Package Options</button>
         <div class="status" id="partyStatus"></div>
       </div>
       <div class="card">
@@ -634,37 +630,30 @@ function renderSubList() {
 
 async function addSubscription() {
   const plan = document.getElementById("subName").value.trim();
-  const meals = document.getElementById("subMeals").value;
-  const duration = document.getElementById("subDuration").value.trim();
-  const price = document.getElementById("subPrice").value;
   const description = document.getElementById("subDesc").value.trim();
-  const active = document.getElementById("subActive").checked;
   const statusEl = document.getElementById("subStatus");
-
-  if (!plan || !price) {
-    statusEl.textContent = "Please fill plan name and price";
-    statusEl.className = "status error";
-    return;
+  if (!plan) { statusEl.textContent = "Please enter a plan name."; statusEl.className = "status error"; return; }
+  const variants = [];
+  for (let i=1;i<=3;i++) if (document.getElementById("subOption"+i).checked) {
+    variants.push({meals:document.getElementById("subMeals"+i).value,duration:document.getElementById("subDuration"+i).value.trim(),price:document.getElementById("subPrice"+i).value,active:document.getElementById("subActive"+i).checked});
   }
-  statusEl.textContent = "Adding..."; statusEl.className = "status";
-
-  const result = await callApi({
-    action: "addSubscription", plan, meals: Number(meals) || 0, duration,
-    price: Number(price), description, active: active ? "Yes" : "No"
-  });
-
-  if (result.success) {
-    statusEl.textContent = "✅ Plan added!"; statusEl.className = "status success";
-    document.getElementById("subName").value = "";
-    document.getElementById("subMeals").value = "";
-    document.getElementById("subDuration").value = "";
-    document.getElementById("subPrice").value = "";
-    document.getElementById("subDesc").value = "";
-    await loadSubscriptions();
-  } else {
-    statusEl.textContent = "❌ " + (result.error || "Failed to add plan");
-    statusEl.className = "status error";
+  if (!variants.length || variants.some(v => !v.duration || v.meals === "" || Number(v.meals)<1 || v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price)<0)) {
+    statusEl.textContent = "Select at least one option and enter valid meals, duration and price for each selected option.";
+    statusEl.className = "status error"; return;
   }
+  statusEl.textContent = "Adding subscription options..."; statusEl.className = "status";
+  let saved=0;
+  for (const v of variants) {
+    const result=await callApi({action:"addSubscription",plan,meals:Number(v.meals),duration:v.duration,price:Number(v.price),description,active:v.active?"Yes":"No"});
+    if(!result.success){statusEl.textContent="Saved "+saved+" options, but one failed: "+(result.error||"unknown error")+". Refresh before retrying.";statusEl.className="status error";await loadSubscriptions();return;}
+    saved++;
+  }
+  statusEl.textContent="✅ Saved "+saved+" subscription option(s).";statusEl.className="status success";
+  ["subName","subDesc","subMeals1","subDuration1","subPrice1","subMeals2","subDuration2","subPrice2","subMeals3","subDuration3","subPrice3"].forEach(id=>document.getElementById(id).value="");
+  ["subOption2","subOption3"].forEach(id=>document.getElementById(id).checked=false);
+  document.getElementById("subOption1").checked=true;
+  ["subActive1","subActive2","subActive3"].forEach(id=>document.getElementById(id).checked=true);
+  await loadSubscriptions();
 }
 
 async function toggleSubscriptionActive(row, newActive) {
@@ -714,36 +703,28 @@ function renderPartyList() {
 }
 
 async function addParty() {
-  const pkg = document.getElementById("partyName").value.trim();
-  const serves = document.getElementById("partyServes").value;
-  const price = document.getElementById("partyPrice").value;
-  const includes = document.getElementById("partyIncludes").value.trim();
-  const active = document.getElementById("partyActive").checked;
-  const statusEl = document.getElementById("partyStatus");
-
-  if (!pkg || !price) {
-    statusEl.textContent = "Please fill package name and price";
-    statusEl.className = "status error";
-    return;
+  const pkg=document.getElementById("partyName").value.trim();
+  const includes=document.getElementById("partyIncludes").value.trim();
+  const statusEl=document.getElementById("partyStatus");
+  if(!pkg){statusEl.textContent="Please enter a package name.";statusEl.className="status error";return;}
+  const variants=[];
+  for(let i=1;i<=3;i++) if(document.getElementById("partyOption"+i).checked) variants.push({serves:document.getElementById("partyServes"+i).value,price:document.getElementById("partyPrice"+i).value,active:document.getElementById("partyActive"+i).checked});
+  if(!variants.length||variants.some(v=>v.serves===""||Number(v.serves)<1||v.price===""||!Number.isFinite(Number(v.price))||Number(v.price)<0)){
+    statusEl.textContent="Select at least one guest-size option and enter valid guest count and price.";statusEl.className="status error";return;
   }
-  statusEl.textContent = "Adding..."; statusEl.className = "status";
-
-  const result = await callApi({
-    action: "addParty", package: pkg, serves: Number(serves) || 0,
-    price: Number(price), includes, active: active ? "Yes" : "No"
-  });
-
-  if (result.success) {
-    statusEl.textContent = "✅ Package added!"; statusEl.className = "status success";
-    document.getElementById("partyName").value = "";
-    document.getElementById("partyServes").value = "";
-    document.getElementById("partyPrice").value = "";
-    document.getElementById("partyIncludes").value = "";
-    await loadParties();
-  } else {
-    statusEl.textContent = "❌ " + (result.error || "Failed to add package");
-    statusEl.className = "status error";
+  statusEl.textContent="Adding party package options...";statusEl.className="status";
+  let saved=0;
+  for(const v of variants){
+    const result=await callApi({action:"addParty",package:pkg,serves:Number(v.serves),price:Number(v.price),includes,active:v.active?"Yes":"No"});
+    if(!result.success){statusEl.textContent="Saved "+saved+" options, but one failed: "+(result.error||"unknown error")+". Refresh before retrying.";statusEl.className="status error";await loadParties();return;}
+    saved++;
   }
+  statusEl.textContent="✅ Saved "+saved+" party package option(s).";statusEl.className="status success";
+  ["partyName","partyIncludes","partyServes1","partyPrice1","partyServes2","partyPrice2","partyServes3","partyPrice3"].forEach(id=>document.getElementById(id).value="");
+  ["partyOption2","partyOption3"].forEach(id=>document.getElementById(id).checked=false);
+  document.getElementById("partyOption1").checked=true;
+  ["partyActive1","partyActive2","partyActive3"].forEach(id=>document.getElementById(id).checked=true);
+  await loadParties();
 }
 
 async function togglePartyActive(row, newActive) {
