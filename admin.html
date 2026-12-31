@@ -1175,16 +1175,28 @@ function getInvoiceDocument(inv) {
 
 function printInvoice(row) {
   const inv = INVOICES_ADMIN.find(x => Number(x.row) === Number(row));
-  if (!inv) return;
+  if (!inv) return alert("Invoice not found. Please refresh the invoice list.");
   const w = window.open("", "_blank");
-  if (!w) return alert("Allow pop-ups for invoice PDF export.");
+  if (!w) {
+    alert("Your browser blocked the invoice window. Allow pop-ups for this TasteHub Admin page, then click Download PDF again.");
+    return;
+  }
+  let printStarted = false;
+  const startPrint = () => {
+    if (printStarted || w.closed) return;
+    printStarted = true;
+    w.focus();
+    w.print(); // Choose Save as PDF in the browser print dialog.
+  };
+  // Register the load handler before writing. Otherwise a fast load can be missed.
+  w.addEventListener("load", () => setTimeout(startPrint, 250), { once: true });
   w.document.open();
   w.document.write(getInvoiceDocument(inv));
   w.document.close();
-  w.onload = () => {
-    w.focus();
-    w.print(); // In the print dialog, choose "Save as PDF".
-  };
+  // Fallback for browsers where the load event fires before the listener is delivered.
+  setTimeout(() => {
+    if (!printStarted && !w.closed && w.document.readyState === "complete") startPrint();
+  }, 700);
 }
 
 function downloadInvoiceWord(row) {
