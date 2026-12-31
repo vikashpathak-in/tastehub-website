@@ -171,6 +171,8 @@ header{
   transition:box-shadow .2s,border-color .2s;
 }
 .menu-card:hover{box-shadow:var(--shadow);border-color:rgba(23,61,59,.15)}
+.menu-addon{margin-left:34px;background:#fbfaf7;border-style:dashed;border-color:rgba(229,107,85,.28)}
+.addon-label{font-size:9px;font-weight:800;letter-spacing:.6px;color:var(--orange);background:rgba(229,107,85,.10);padding:3px 6px;border-radius:5px;flex:0 0 auto}
 /* ── food photo thumbnail ── */
 .mc-img{
   width:72px;height:72px;flex:0 0 72px;border-radius:12px;overflow:hidden;
@@ -772,19 +774,34 @@ async function loadTasteHubLiveMenu() {
         nextItems.push({id, row:Number(item.row || 0), meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available, tomorrow:tomorrowBreakfast, orderable:available || tomorrowBreakfast});
       });
     });
-    // Keep the daily menu grouped by meal type, with orderable items first in each group.
-    nextItems.sort((a, b) => meals.findIndex(m => m.label === a.meal) - meals.findIndex(m => m.label === b.meal) || Number(b.orderable) - Number(a.orderable) || b.row - a.row);
-    tasteMenuItems = nextItems;
+    // Hide unavailable items and place "Extra ..." options underneath their matching main dish.
+    const visibleItems = nextItems.filter(item => item.orderable);
+    const extras = visibleItems.filter(item => /^extra\s+/i.test(item.name));
+    const mains = visibleItems.filter(item => !/^extra\s+/i.test(item.name));
+    const extraParent = new Map();
+    extras.forEach(extra => {
+      const base = extra.name.replace(/^extra\s+/i, "").trim().toLowerCase();
+      const parent = mains.find(main => main.meal === extra.meal && (main.name.toLowerCase().includes(base) || base.includes(main.name.toLowerCase())));
+      if (parent) {
+        if (!extraParent.has(parent.id)) extraParent.set(parent.id, []);
+        extraParent.get(parent.id).push(extra);
+      } else {
+        mains.push(extra);
+      }
+    });
+    mains.sort((a, b) => meals.findIndex(m => m.label === a.meal) - meals.findIndex(m => m.label === b.meal) || b.row - a.row);
+    tasteMenuItems = visibleItems;
     const menuSection = document.getElementById("menu-section");
     menuSection.hidden = false;
-    grid.innerHTML = tasteMenuItems.length ? meals.map(meal => {
-      const items = tasteMenuItems.filter(item => item.meal === meal.label);
+    const renderMenuCard = (item, isExtra = false) => {
+      const qty = tasteMenuCart.get(item.id) || 0;
+      const control = qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
+      return '<article class="menu-card'+(isExtra?' menu-addon':'')+'"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top">'+(isExtra?'<span class="addon-label">ADD-ON</span>':'<span class="veg-dot"></span>')+'<span class="mc-name">'+tasteEscape(item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">Available today</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+    };
+    grid.innerHTML = mains.length ? meals.map(meal => {
+      const items = mains.filter(item => item.meal === meal.label);
       if (!items.length) return "";
-      const cards = items.map(item => {
-        const qty = tasteMenuCart.get(item.id) || 0;
-        const control = !item.orderable ? '<span class="section-sub">Currently unavailable</span>' : qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
-        return '<article class="menu-card"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top"><span class="veg-dot"></span><span class="mc-name">'+tasteEscape(item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">'+(item.available?'Available today':item.tomorrow?'Available for tomorrow breakfast':'Not available today')+'</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
-      }).join("");
+      const cards = items.map(item => renderMenuCard(item) + (extraParent.get(item.id) || []).map(extra => renderMenuCard(extra, true)).join("")).join("");
       return '<section class="meal-group" aria-label="'+meal.label+' menu"><div class="meal-group-head"><span class="meal-group-icon" aria-hidden="true">'+meal.icon+'</span><h3 class="meal-group-title">'+meal.label+'</h3><span class="meal-group-count">'+items.length+' '+(items.length===1?'item':'items')+'</span></div>'+cards+'</section>';
     }).join("") : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
     updateTasteCartButton();
