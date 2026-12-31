@@ -852,7 +852,7 @@ function renderTasteCart() {
     const item=tasteMenuItems.find(x=>x.id===id); if(!item)return "";
     return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
   }).join("");
-  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option value="DigiDelivery">DigiDelivery (TasteHub delivery)</option><option value="Society pickup">Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Delivery address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" id="tasteSubmitButton" type="submit">Submit order</button><p id="tasteOrderStatus" class="section-sub" aria-live="polite" style="margin:0"></p></form>';
+  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteAddress">Address / Flat number *</label><input id="tasteAddress" required autocomplete="street-address" placeholder="Enter your flat number, block and society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" id="tasteSubmitButton" type="submit">Submit order</button><p id="tasteOrderStatus" class="section-sub" aria-live="polite" style="margin:0"></p></form>';
 }
 async function submitTasteOrder(event) {
   event.preventDefault();
@@ -860,10 +860,9 @@ async function submitTasteOrder(event) {
   const phone=document.getElementById("tastePhone").value.trim();
   const digits=phone.replace(/\D/g,"");
   if(!name || !(digits.length===10 || (digits.length===12 && digits.startsWith("91")))){alert("Please enter your name and a valid 10-digit Indian mobile number.");return;}
-  const delivery=document.getElementById("tasteDelivery").value;
   const address=document.getElementById("tasteAddress").value.trim();
   const notes=document.getElementById("tasteNotes").value.trim();
-  if(delivery==="DigiDelivery" && !address){alert("Please enter the delivery address or flat number.");document.getElementById("tasteAddress").focus();return;}
+  if(!address){alert("Please enter your address or flat number.");document.getElementById("tasteAddress").focus();return;}
   const {count,total}=tasteCartSummary();
   const lines=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{const item=tasteMenuItems.find(x=>x.id===id);return item?item.meal+': '+item.name+(item.quantity?' ('+item.quantity+')':'')+' × '+qty+' = ₹'+(item.price*qty):'';}).filter(Boolean).join("\n");
   const status=document.getElementById("tasteOrderStatus");
@@ -873,12 +872,12 @@ async function submitTasteOrder(event) {
   status.textContent="Sending your order to TasteHub…";
   // Open the WhatsApp tab during the click gesture so mobile browsers do not block it.
   const whatsappTab=window.open("about:blank","_blank");
-  const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,deliveryOption:delivery,notes:notes};
+  const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,notes:notes};
   try {
     const response=await fetch(TASTE_MENU_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     const result=await response.json();
     if(!response.ok || !result || result.success!==true) throw new Error(result && result.error ? result.error : "Order could not be saved.");
-    const message="Hello TasteHub, I have placed an order.\n\nOrder reference: "+result.orderId+"\nName: "+name+"\nPhone: "+phone+"\nDelivery: "+delivery+"\nAddress / Flat: "+(address||"Society pickup")+
+    const message="Hello TasteHub, I have placed an order.\n\nOrder reference: "+result.orderId+"\nName: "+name+"\nPhone: "+phone+"\nAddress: "+address+
       "\n\nItems:\n"+lines+"\n\nTotal items: "+count+"\nOrder total: ₹"+total+(notes?"\nInstructions: "+notes:"")+
       "\n\nPlease review and confirm my order. Thank you.";
     const whatsappUrl="https://wa.me/919632035612?text="+encodeURIComponent(message);
