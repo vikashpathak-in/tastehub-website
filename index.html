@@ -872,7 +872,7 @@ async function submitTasteOrder(event) {
   status.textContent="Sending your order to TasteHub…";
   // Open the WhatsApp tab during the click gesture so mobile browsers do not block it.
   const whatsappTab=window.open("about:blank","_blank");
-  const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,notes:notes};
+  const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,deliveryOption:"DigiDelivery",notes:notes};
   try {
     const response=await fetch(TASTE_MENU_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     const result=await response.json();
