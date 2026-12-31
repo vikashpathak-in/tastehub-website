@@ -822,7 +822,7 @@ function renderTasteCart() {
   if(!count){body.innerHTML='<div class="empty-cart"><div class="ec-icon">🛒</div><p>Your cart is empty.</p></div>';return;}
   const rows=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{
     const item=tasteMenuItems.find(x=>x.id===id); if(!item)return "";
-    return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name)+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
+    return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
   }).join("");
   body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option value="DigiDelivery">DigiDelivery (TasteHub delivery)</option><option value="Society pickup">Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Delivery address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" id="tasteSubmitButton" type="submit">Submit order &amp; continue to WhatsApp</button><p id="tasteOrderStatus" class="section-sub" aria-live="polite" style="margin:0"></p></form>';
 }
@@ -837,7 +837,7 @@ function submitTasteOrder(event) {
   const notes=document.getElementById("tasteNotes").value.trim();
   if(delivery==="DigiDelivery" && !address){alert("Please enter the delivery address or flat number.");document.getElementById("tasteAddress").focus();return;}
   const {count,total}=tasteCartSummary();
-  const lines=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{const item=tasteMenuItems.find(x=>x.id===id);return item?item.meal+': '+item.name+' × '+qty+' = ₹'+(item.price*qty):'';}).filter(Boolean).join("\n");
+  const lines=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{const item=tasteMenuItems.find(x=>x.id===id);return item?item.meal+': '+item.name+(item.quantity?' ('+item.quantity+')':'')+' × '+qty+' = ₹'+(item.price*qty):'';}).filter(Boolean).join("\n");
   const status=document.getElementById("tasteOrderStatus");
   const submitButton=document.getElementById("tasteSubmitButton");
   submitButton.disabled=true;
