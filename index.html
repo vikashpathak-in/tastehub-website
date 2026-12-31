@@ -871,16 +871,25 @@ async function submitTasteOrder(event) {
   submitButton.disabled=true;
   submitButton.textContent="Submitting order…";
   status.textContent="Sending your order to TasteHub…";
+  // Open the WhatsApp tab during the click gesture so mobile browsers do not block it.
+  const whatsappTab=window.open("about:blank","_blank");
   const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,deliveryOption:delivery,notes:notes};
   try {
     const response=await fetch(TASTE_MENU_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     const result=await response.json();
     if(!response.ok || !result || result.success!==true) throw new Error(result && result.error ? result.error : "Order could not be saved.");
-    status.textContent="Order received. Reference: "+result.orderId+". TasteHub will review it and contact you to confirm. Delivery will be managed manually.";
+    const message="Hello TasteHub, I have placed an order.\n\nOrder reference: "+result.orderId+"\nName: "+name+"\nPhone: "+phone+"\nDelivery: "+delivery+"\nAddress / Flat: "+(address||"Society pickup")+
+      "\n\nItems:\n"+lines+"\n\nTotal items: "+count+"\nOrder total: ₹"+total+(notes?"\nInstructions: "+notes:"")+
+      "\n\nPlease review and confirm my order. Thank you.";
+    const whatsappUrl="https://wa.me/919632035612?text="+encodeURIComponent(message);
+    if(whatsappTab && !whatsappTab.closed) whatsappTab.location.href=whatsappUrl;
+    else window.location.href=whatsappUrl;
+    status.textContent="Order saved. Reference: "+result.orderId+". WhatsApp is opening so you can send the order details to TasteHub.";
     submitButton.textContent="Order submitted";
     tasteMenuCart.clear();
     updateTasteCartButton();
   } catch(error) {
+    if(whatsappTab && !whatsappTab.closed) whatsappTab.close();
     console.error("TasteHub order submission failed:",error);
     status.textContent="Order was not confirmed as saved. Please try again or contact TasteHub. "+(error.message||"");
     submitButton.disabled=false;
