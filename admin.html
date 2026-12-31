@@ -115,28 +115,39 @@ button{
     <div id="dailySection">
       <div class="card">
         <h3>➕ Add New Item</h3>
-        <label>Meal Category</label>
-        <select id="newMeal" onchange="onNewMealChange()">
-          <option value="breakfast">🌅 Breakfast</option>
-          <option value="lunch">☀️ Lunch</option>
-          <option value="snacks">🍿 Snacks</option>
-          <option value="dinner">🌙 Dinner</option>
-        </select>
+        <label>Meal Categories (select one or more)</label>
+        <div class="row" style="margin-bottom:12px">
+          <div class="check-row"><input type="checkbox" class="new-meal-category" value="breakfast" checked/><label style="margin:0">🌅 Breakfast</label></div>
+          <div class="check-row"><input type="checkbox" class="new-meal-category" value="lunch"/><label style="margin:0">☀️ Lunch</label></div>
+          <div class="check-row"><input type="checkbox" class="new-meal-category" value="snacks"/><label style="margin:0">🍿 Snacks</label></div>
+          <div class="check-row"><input type="checkbox" class="new-meal-category" value="dinner"/><label style="margin:0">🌙 Dinner</label></div>
+        </div>
         <label>Item Name</label>
-        <input id="newName" placeholder="e.g. Masala Dosa"/>
-        <label>Quantity / Portion (optional)</label>
-        <input id="newQuantity" placeholder="e.g. 4 pieces, 200 grams, 1 plate"/>
-        <div class="row">
-          <div>
-            <label>Price (₹)</label>
-            <input id="newPrice" type="number" placeholder="130"/>
-          </div>
-          <div>
-            <label style="margin-bottom:14px;display:block">&nbsp;</label>
-            <div class="check-row">
-              <input type="checkbox" id="newAvailable" checked/>
-              <label style="margin:0">Available today</label>
+        <input id="newName" placeholder="e.g. Paneer Butter Masala"/>
+        <div class="card" style="padding:14px;margin:8px 0 14px;background:#f8fbfa">
+          <h3 style="margin-bottom:8px">Size options (optional)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Select one or both sizes. Each size is saved with its own price and availability.</p>
+          <div class="row">
+            <div>
+              <div class="check-row"><input type="checkbox" id="new500Enabled"/><label style="margin:0">500 gm</label></div>
+              <label for="new500Price">Price for 500 gm (₹)</label>
+              <input id="new500Price" type="number" min="0" step="0.01" placeholder="Enter price"/>
+              <div class="check-row"><input type="checkbox" id="new500Available" checked/><label style="margin:0">Available today</label></div>
             </div>
+            <div>
+              <div class="check-row"><input type="checkbox" id="new1kgEnabled"/><label style="margin:0">1 kg</label></div>
+              <label for="new1kgPrice">Price for 1 kg (₹)</label>
+              <input id="new1kgPrice" type="number" min="0" step="0.01" placeholder="Enter price"/>
+              <div class="check-row"><input type="checkbox" id="new1kgAvailable" checked/><label style="margin:0">Available today</label></div>
+            </div>
+          </div>
+        </div>
+        <div id="newStandardPortion">
+          <label>Quantity / Portion (for items without size options)</label>
+          <input id="newQuantity" placeholder="e.g. 4 pieces, 1 plate"/>
+          <div class="row">
+            <div><label for="newPrice">Price (₹)</label><input id="newPrice" type="number" min="0" step="0.01" placeholder="130"/></div>
+            <div><label style="margin-bottom:14px;display:block">&nbsp;</label><div class="check-row"><input type="checkbox" id="newAvailable" checked/><label style="margin:0">Available today</label></div></div>
           </div>
         </div>
         <div class="check-row" id="newTomorrowRow">
@@ -321,11 +332,12 @@ function switchSection(sec) {
 }
 
 function onNewMealChange() {
-  const meal = document.getElementById("newMeal").value;
-  const row = document.getElementById("newTomorrowRow");
-  if (meal === "breakfast") row.classList.remove("hidden");
-  else row.classList.add("hidden");
+  const breakfastSelected = [...document.querySelectorAll(".new-meal-category:checked")].some(el => el.value === "breakfast");
+  document.getElementById("newTomorrowRow").classList.toggle("hidden", !breakfastSelected);
+  const hasSize = document.getElementById("new500Enabled").checked || document.getElementById("new1kgEnabled").checked;
+  document.getElementById("newStandardPortion").classList.toggle("hidden", hasSize);
 }
+document.querySelectorAll(".new-meal-category, #new500Enabled, #new1kgEnabled").forEach(el => el.addEventListener("change", onNewMealChange));
 
 async function login() {
   const pass = document.getElementById("loginPass").value;
@@ -452,46 +464,57 @@ function escapeHtml(str) {
 }
 
 async function addItem() {
-  const meal = document.getElementById("newMeal").value;
+  const meals = [...document.querySelectorAll(".new-meal-category:checked")].map(el => el.value);
   const name = document.getElementById("newName").value.trim();
-  const price = document.getElementById("newPrice").value;
-  const available = document.getElementById("newAvailable").checked;
-  const tomorrow = meal === "breakfast" ? document.getElementById("newTomorrow").checked : false;
   const statusEl = document.getElementById("addStatus");
+  const has500 = document.getElementById("new500Enabled").checked;
+  const has1kg = document.getElementById("new1kgEnabled").checked;
+  const tomorrow = document.getElementById("newTomorrow").checked;
   if (imgUploading) { statusEl.textContent = "Please wait, image is still uploading..."; statusEl.className = "status error"; return; }
-
-  if (!name || !price) {
-    statusEl.textContent = "Please fill item name and price";
-    statusEl.className = "status error";
-    return;
+  if (!meals.length || !name) {
+    statusEl.textContent = "Please select at least one category and enter the item name.";
+    statusEl.className = "status error"; return;
   }
-
-  statusEl.textContent = "Adding...";
+  const variants = [];
+  if (has500) variants.push({quantity:"500 gm",price:document.getElementById("new500Price").value,available:document.getElementById("new500Available").checked});
+  if (has1kg) variants.push({quantity:"1 kg",price:document.getElementById("new1kgPrice").value,available:document.getElementById("new1kgAvailable").checked});
+  if (!variants.length) variants.push({quantity:document.getElementById("newQuantity").value.trim(),price:document.getElementById("newPrice").value,available:document.getElementById("newAvailable").checked});
+  if (variants.some(v => v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price) < 0)) {
+    statusEl.textContent = "Enter a valid price for every selected size or item.";
+    statusEl.className = "status error"; return;
+  }
+  statusEl.textContent = "Adding item to selected categories...";
   statusEl.className = "status";
-
-  const result = await callApi({
-    action: "add",
-    meal, name, price: Number(price), available, tomorrow,
-    quantity: document.getElementById("newQuantity").value.trim(),
-    img: document.getElementById("newImage").value
-  });
-
-  if (result.success) {
-    statusEl.textContent = "✅ Item added!";
-    statusEl.className = "status success";
-    document.getElementById("newName").value = "";
-    document.getElementById("newPrice").value = "";
-    document.getElementById("newQuantity").value = "";
-    document.getElementById("newTomorrow").checked = false;
-    resetImg("new");
-    activeMeal = meal;
-    await loadMenu();
-  } else {
-    statusEl.textContent = "❌ " + (result.error || "Failed to add item");
-    statusEl.className = "status error";
+  const image = document.getElementById("newImage").value;
+  let saved = 0;
+  for (const meal of meals) {
+    for (const variant of variants) {
+      const result = await callApi({
+        action:"add", meal, name, price:Number(variant.price),
+        available:variant.available, tomorrow:meal === "breakfast" && tomorrow,
+        quantity:variant.quantity, img:image
+      });
+      if (!result.success) {
+        statusEl.textContent = "Saved " + saved + " entries, but one entry failed: " + (result.error || "unknown error") + ". Please refresh before retrying to avoid duplicates.";
+        statusEl.className = "status error";
+        await loadMenu(); return;
+      }
+      saved++;
+    }
   }
+  statusEl.textContent = "✅ Saved " + saved + " menu entries across " + meals.length + " category/categories.";
+  statusEl.className = "status success";
+  ["newName","newQuantity","newPrice","new500Price","new1kgPrice"].forEach(id => document.getElementById(id).value = "");
+  ["new500Enabled","new1kgEnabled","newTomorrow"].forEach(id => document.getElementById(id).checked = false);
+  document.getElementById("newAvailable").checked = true;
+  document.getElementById("new500Available").checked = true;
+  document.getElementById("new1kgAvailable").checked = true;
+  document.querySelectorAll(".new-meal-category").forEach(el => el.checked = el.value === "breakfast");
+  resetImg("new");
+  activeMeal = meals[0];
+  await loadMenu();
+  onNewMealChange();
 }
-
 async function editItem(row) {
   const item = Object.values(MENU).flatMap(section => section.items || []).find(x => Number(x.row) === Number(row));
   if (!item) return alert("Item not found. Please refresh the menu.");
