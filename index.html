@@ -852,9 +852,9 @@ function renderTasteCart() {
     const item=tasteMenuItems.find(x=>x.id===id); if(!item)return "";
     return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
   }).join("");
-  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option value="DigiDelivery">DigiDelivery (TasteHub delivery)</option><option value="Society pickup">Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Delivery address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" id="tasteSubmitButton" type="submit">Submit order &amp; continue to WhatsApp</button><p id="tasteOrderStatus" class="section-sub" aria-live="polite" style="margin:0"></p></form>';
+  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteDelivery">Delivery option *</label><select id="tasteDelivery" required><option value="">Choose delivery option</option><option value="DigiDelivery">DigiDelivery (TasteHub delivery)</option><option value="Society pickup">Society pickup</option></select></div><div class="form-group"><label for="tasteAddress">Delivery address / Flat number</label><input id="tasteAddress" placeholder="Flat, block or society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" id="tasteSubmitButton" type="submit">Submit order</button><p id="tasteOrderStatus" class="section-sub" aria-live="polite" style="margin:0"></p></form>';
 }
-function submitTasteOrder(event) {
+async function submitTasteOrder(event) {
   event.preventDefault();
   const name=document.getElementById("tasteName").value.trim();
   const phone=document.getElementById("tastePhone").value.trim();
@@ -870,18 +870,22 @@ function submitTasteOrder(event) {
   const submitButton=document.getElementById("tasteSubmitButton");
   submitButton.disabled=true;
   submitButton.textContent="Submitting order…";
-  status.textContent="Submitting your order to TasteHub. Delivery will be arranged manually after review.";
-  const postForm=document.createElement("form");
-  postForm.method="POST";
-  postForm.action="https://script.google.com/macros/s/AKfycbzdfq1J4pkr56hxvc15twYjyrFoiJPoWZSWTCm5k0CV4ek3iACVAyefY9SyWk69jVEO/exec";
-  postForm.target="tasteHubOrderFrame";
-  const payload={orderType:"TasteHub",customerName:name,customerPhone:phone,deliveryOption:delivery,deliveryAddress:address,orderItems:lines,itemCount:String(count),orderTotal:String(total),instructions:notes};
-  Object.entries(payload).forEach(([key,value])=>{const input=document.createElement("input");input.type="hidden";input.name=key;input.value=value;postForm.appendChild(input);});
-  document.body.appendChild(postForm);
-  postForm.submit();
-  postForm.remove();
-  // Orders are recorded for TasteHub to review. No delivery assignment,
-  // dispatch, or WhatsApp window is started automatically.
+  status.textContent="Sending your order to TasteHub…";
+  const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,deliveryOption:delivery,notes:notes};
+  try {
+    const response=await fetch(TASTE_MENU_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    const result=await response.json();
+    if(!response.ok || !result || result.success!==true) throw new Error(result && result.error ? result.error : "Order could not be saved.");
+    status.textContent="Order received. Reference: "+result.orderId+". TasteHub will review it and contact you to confirm. Delivery will be managed manually.";
+    submitButton.textContent="Order submitted";
+    tasteMenuCart.clear();
+    updateTasteCartButton();
+  } catch(error) {
+    console.error("TasteHub order submission failed:",error);
+    status.textContent="Order was not confirmed as saved. Please try again or contact TasteHub. "+(error.message||"");
+    submitButton.disabled=false;
+    submitButton.textContent="Try submitting again";
+  }
 }
 window.addEventListener("message",function(event){
   const frame=document.getElementById("tasteHubOrderFrame");
