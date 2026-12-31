@@ -616,6 +616,7 @@ function normalizeSnackImageUrl(value) {
   const url = String(value || "").trim();
   if (!url) return "";
   return url
+    .replace(/^(https?):\/(?!\/)/i, "$1://")
     .replace(/^https?:\/\/vikashp23\.github\.io\/tastehub-website\//i,
              "https://vikashpathak-in.github.io/tastehub-website/")
     .replace(/^https?:\/\/vikashp23\.github\.io\//i,
