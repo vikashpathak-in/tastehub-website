@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="icon" type="image/png" href="logo.png?v=2"/>
+<link rel="shortcut icon" type="image/png" href="logo.png?v=2"/>
+<link rel="apple-touch-icon" href="logo.png?v=2"/>
+<title>TasteHub | Homemade Vegetarian Food in Kannuru, Bengaluru</title>
+<meta name="description" content="TasteHub offers fresh, hygienic, 100% homemade vegetarian breakfast, lunch, snacks and dinner in Kannuru, Bengaluru. Order online, party and bulk orders, and monthly tiffin subscriptions.">
+
+<!-- ── PWA: makes this website installable as an app ── -->
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#E56B55"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="TasteHub"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png"/>
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png"/>
+<link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png"/>
+<!-- ────────────────────────────────────────────────── -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & VARS ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --cream:#FAF7F2;
+  --brown:#173D3B;
+  --orange:#E56B55;
+  --orange2:#F08B73;
+  --brown-light:#5C3D2E;
+  --muted:#557572;
+  --border:rgba(23,61,59,.11);
+  --shadow:0 8px 32px rgba(23,61,59,.11);
+  --shadow-lg:0 16px 56px rgba(23,61,59,.15);
+  --r:14px;
+  --rLg:20px;
+  --font:'DM Sans',system-ui,sans-serif;
+  --display:'Playfair Display',Georgia,serif;
+  --max:960px;
+}
+body{font-family:var(--font);background:var(--cream);color:var(--brown);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:var(--font);cursor:pointer}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(23,61,59,.15);border-radius:99px}
+
+/* ── LAYOUT ── */
+.wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
+
+/* ── HEADER ── */
+header{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:0 20px;position:relative;
+  box-shadow:0 2px 20px rgba(23,61,59,.06);
+}
+.header-inner{
+  max-width:var(--max);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;height:68px;
+}
+.header-brand{display:flex;align-items:center;gap:12px}
+.logo-wrap{
+  width:44px;height:44px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--orange),#C85C48);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(229,107,85,.28);overflow:hidden;
+  border:2px solid rgba(229,107,85,.2);
+}
+.logo-wrap img{width:100%;height:100%;object-fit:cover}
+.logo-fallback{font-family:var(--display);font-size:18px;font-weight:700;color:#fff}
+.header-text h1{font-family:var(--display);font-size:20px;font-weight:700;color:var(--brown);letter-spacing:-.3px;line-height:1.2}
+.header-text .subtitle{font-size:12px;color:var(--muted);font-weight:400}
+.header-btns{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:11px 20px;border-radius:99px;font-size:13.5px;font-weight:600;
+  border:none;transition:all .2s;white-space:nowrap;
+}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 6px 18px rgba(229,107,85,.28)}
+.btn-primary:hover{background:#C85C48;transform:translateY(-1px);box-shadow:0 8px 22px rgba(229,107,85,.36)}
+.btn-outline{background:#fff;color:var(--brown);border:1.5px solid var(--border)}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange);background:rgba(229,107,85,.04)}
+.btn-wa{background:#25D366;color:#fff;box-shadow:0 6px 18px rgba(37,211,102,.28)}
+.btn-wa:hover{background:#1eb85a;transform:translateY(-1px)}
+.btn-tg{background:#229ED9;color:#fff;box-shadow:0 6px 18px rgba(34,158,217,.28)}
+.btn-tg:hover{background:#1a8fc4;transform:translateY(-1px)}
+
+/* ── TIMING ROW (under tabs) ── */
+.timing-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:var(--r);
+  background:#fff;border:1px solid var(--border);
+  margin-bottom:20px;
+}
+.timing-row-label{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:.3px}
+.timing-items{display:flex;flex-wrap:wrap;gap:7px}
+.timing-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 11px;border-radius:99px;font-size:12px;font-weight:600;
+  white-space:nowrap;
+}
+.timing-chip.open{background:rgba(27,140,90,.09);border:1px solid rgba(27,140,90,.2);color:#136843}
+.timing-chip.closed{background:rgba(229,107,85,.09);border:1px solid rgba(229,107,85,.2);color:#b84810}
+
+/* ── SECTION ── */
+.section{padding:36px 0}
+.section-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.section-title{font-family:var(--display);font-size:26px;font-weight:700;color:var(--brown);margin-bottom:6px;line-height:1.2}
+.section-sub{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6}
+.divider{height:1px;background:var(--border);margin:0}
+
+/* ── TABS ── */
+.tabs-wrap{display:flex;gap:8px;overflow:auto;padding-bottom:4px;margin-bottom:24px;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:0 0 auto;padding:9px 20px;border-radius:99px;
+  border:1.5px solid var(--border);background:#fff;
+  color:var(--muted);font-weight:600;font-size:13px;
+  transition:all .2s;white-space:nowrap;
+}
+.tab-btn:hover{border-color:var(--orange);color:var(--orange)}
+.tab-btn.active{
+  background:var(--orange);border-color:var(--orange);color:#fff;
+  box-shadow:0 4px 14px rgba(229,107,85,.3);
+}
+
+/* ── LEFT SIDE NAVIGATION ── */
+.page-nav{position:fixed;z-index:11000;left:0;top:0;bottom:0;width:224px;background:#fff;border-right:1px solid var(--border);box-shadow:5px 0 24px rgba(23,61,59,.06);padding:24px 14px;overflow-y:auto}
+.page-nav-inner{display:flex;flex-direction:column;gap:8px;padding:0}
+.page-nav-tab{display:flex;align-items:center;gap:11px;width:100%;padding:13px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:650;font-size:13.5px;text-align:left;transition:all .2s;white-space:normal}
+.page-nav-tab:hover{border-color:var(--border);background:#fbf7f0;color:var(--brown)}
+.page-nav-tab.active{background:#eaf0e8;border-color:#d8e4d5;color:#285a43;box-shadow:inset 3px 0 #285a43}
+body{padding-left:224px}
+header{margin-left:0}
+@media(max-width:760px){
+ body{padding-left:0;padding-top:0}
+ .page-nav{position:relative;top:auto;bottom:auto;width:100%;padding:9px 10px;border-right:0;border-bottom:1px solid var(--border);box-shadow:0 4px 14px rgba(23,61,59,.05)}
+ .page-nav-inner{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:7px}
+ .page-nav-inner::-webkit-scrollbar{display:none}
+ .page-nav-tab{width:auto;flex:0 0 auto;padding:10px 13px;font-size:12px;white-space:nowrap}
+ .page-nav-tab.active{box-shadow:inset 0 -3px #285a43}
+}
+
+/* ── MENU STATUS BANNER ── */
+.status-banner{
+  display:none;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:var(--r);
+  background:rgba(229,107,85,.07);border:1px solid rgba(229,107,85,.18);
+  color:var(--brown);font-size:13.5px;font-weight:500;margin-bottom:20px;
+}
+.status-banner.show{display:flex}
+.status-banner .sb-icon{font-size:18px}
+
+/* ── MENU GRID ── */
+.menu-grid{display:grid;gap:22px}
+.meal-group{display:grid;gap:10px}
+.meal-group-head{display:flex;align-items:center;gap:9px;padding:0 2px 3px;border-bottom:1px solid var(--border)}
+.meal-group-icon{font-size:20px}
+.meal-group-title{font-family:var(--display);font-size:19px;font-weight:700;color:var(--brown)}
+.meal-group-count{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:rgba(23,61,59,.06);padding:4px 9px;border-radius:99px}
+.menu-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--rLg);
+  padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  transition:box-shadow .2s,border-color .2s;
+}
+.menu-card:hover{box-shadow:var(--shadow);border-color:rgba(23,61,59,.15)}
+.menu-addon{margin-left:34px;background:#fbfaf7;border-style:dashed;border-color:rgba(229,107,85,.28)}
+.addon-label{font-size:9px;font-weight:800;letter-spacing:.6px;color:var(--orange);background:rgba(229,107,85,.10);padding:3px 6px;border-radius:5px;flex:0 0 auto}
+/* ── food photo thumbnail ── */
+.mc-img{
+  width:72px;height:72px;flex:0 0 72px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,#FBEAE2,#F5DCD2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin-right:4px;border:1px solid var(--border);
+}
+.mc-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mc-left{min-width:0;flex:1}
+.mc-top{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.veg-dot{
+  width:12px;height:12px;border-radius:3px;flex:0 0 auto;
+  border:1.5px solid #1B8C5A;background:rgba(27,140,90,.18);
+}
+.mc-name{font-size:14px;font-weight:600;color:var(--brown);line-height:1.3}
+.mc-price{font-size:13.5px;font-weight:700;color:var(--orange);margin-top:2px}
+.mc-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.add-btn{
+  padding:8px 16px;border-radius:10px;border:none;
+  background:rgba(229,107,85,.10);color:var(--orange);
+  font-weight:700;font-size:13px;transition:all .18s;
+}
+.add-btn:hover{background:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(229,107,85,.28)}
+.qty-ctrl{
+  display:flex;align-items:center;gap:6px;
+  background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:5px 8px;
+}
+.q-btn{
+  width:26px;height:26px;border-radius:8px;border:1px solid var(--border);
+  background:#fff;color:var(--brown);font-weight:800;font-size:16px;
+  display:flex;align-items:center;justify-content:center;line-height:1;
+  transition:all .15s;
+}
+.q-btn:hover{background:var(--orange);color:#fff;border-color:var(--orange)}
+.q-num{min-width:20px;text-align:center;font-weight:700;font-size:14px}
+
+/* ── FLOATING CART ── */
+.cart-fab{
+  position:fixed;bottom:24px;right:20px;z-index:200;
+  display:none;align-items:center;gap:8px;
+  padding:13px 20px;border-radius:99px;border:none;
+  background:var(--brown);color:#fff;font-weight:700;font-size:14px;
+  box-shadow:0 8px 28px rgba(23,61,59,.35);transition:all .2s;
+}
+.cart-fab:hover{background:#1a0c06;transform:scale(1.03)}
+.cart-fab.show{display:flex}
+.cart-fab .badge{
+  background:var(--orange);color:#fff;border-radius:99px;
+  width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;
+}
+
+/* ── CART MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(15,35,32,.45);backdrop-filter:blur(4px);
+  display:none;align-items:flex-end;justify-content:center;padding:16px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  width:min(640px,100%);background:#fff;
+  border-radius:24px 24px 20px 20px;
+  box-shadow:0 24px 80px rgba(23,61,59,.22);
+  overflow:hidden;max-height:90vh;display:flex;flex-direction:column;
+}
+.modal-head{
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);background:#fff;
+}
+.modal-head h3{font-family:var(--display);font-size:18px;font-weight:700}
+.close-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:#fff;color:var(--brown);font-size:18px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.close-btn:hover{background:#F5EAE4}
+.modal-body{padding:16px;overflow:auto;flex:1}
+.cart-list{display:grid;gap:8px;margin-bottom:16px}
+.cart-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:12px;
+}
+.ci-name{font-size:13.5px;font-weight:600;color:var(--brown)}
+.ci-price{font-size:12.5px;color:var(--muted);margin-top:2px}
+.cart-total{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px;background:linear-gradient(135deg,rgba(229,107,85,.07),rgba(23,61,59,.04));
+  border:1px solid rgba(229,107,85,.14);border-radius:var(--r);margin-bottom:16px;
+}
+.ct-label{font-size:14px;font-weight:600;color:var(--brown)}
+.ct-amt{font-size:22px;font-weight:700;color:var(--orange);font-family:var(--display)}
+.order-form{display:grid;gap:10px;margin-bottom:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.2px}
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;background:#fff;border:1.5px solid var(--border);
+  color:var(--brown);border-radius:11px;padding:10px 12px;outline:none;
+  font-size:13.5px;font-family:var(--font);transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:rgba(229,107,85,.4)}
+.order-btn{
+  width:100%;padding:14px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,var(--orange),#C85C48);
+  color:#fff;font-weight:700;font-size:15px;
+  box-shadow:0 6px 20px rgba(229,107,85,.3);transition:all .2s;
+}
+.order-btn:hover{box-shadow:0 10px 28px rgba(229,107,85,.4);transform:translateY(-1px)}
+.empty-cart{text-align:center;padding:32px 16px;color:var(--muted)}
+.empty-cart .ec-icon{font-size:48px;margin-bottom:12px}
+.empty-cart p{font-size:14px;font-weight:500}
+
+/* ── NEHA PROFILE ── */
+.founder-section{padding:40px 0;background:linear-gradient(135deg,#f7eee7 0%,#fff 100%)}
+.founder-card{display:grid;grid-template-columns:1fr;gap:18px;background:#fff;border:1px solid var(--border);border-radius:var(--rLg);padding:26px;box-shadow:var(--shadow)}
+.founder-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.founder-name{font-family:var(--display);font-size:27px;line-height:1.2;color:var(--brown);margin-bottom:5px}
+.founder-role{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:14px}
+.founder-copy{font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:10px}
+.founder-values{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.founder-values span{font-size:12px;font-weight:600;color:var(--brown);background:rgba(23,61,59,.06);border:1px solid var(--border);padding:7px 11px;border-radius:99px}
+.founder-signoff{font-family:var(--display);font-size:17px;line-height:1.5;color:var(--brown);margin-top:18px}
+@media(min-width:700px){.founder-card{padding:34px 38px}.founder-name{font-size:31px}}
+
+/* ── REVIEWS SECTION ── */
+.reviews-section{background:#fff;padding:40px 0}
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:32px}
+.review-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--rLg);padding:18px;transition:box-shadow .2s}
+.review-card:hover{box-shadow:var(--shadow)}
+.rc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rc-avatar{width:38px;height:38px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,var(--orange),#C85C48);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
+.rc-name{font-size:13.5px;font-weight:700;color:var(--brown)}
+.rc-time{font-size:11px;color:var(--muted);margin-top:1px}
+.rc-stars{color:#FBBC04;font-size:14px;letter-spacing:1px;margin-bottom:8px}
+.rc-text{font-size:13px;color:var(--muted);line-height:1.65;font-style:italic}
+.rc-tag{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:11px;font-weight:600;color:#136843;background:rgba(27,140,90,.08);border:1px solid rgba(27,140,90,.14);padding:3px 9px;border-radius:99px}
+.review-cta{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;padding:24px;background:linear-gradient(135deg,rgba(23,61,59,.04),rgba(229,107,85,.05));border:1px solid var(--border);border-radius:var(--rLg)}
+.review-qr-wrap{width:120px;height:120px;background:#fff;border-radius:14px;border:1px solid var(--border);padding:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 4px 14px rgba(23,61,59,.08)}
+.review-qr-wrap img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.review-cta-text h4{font-family:var(--display);font-size:18px;font-weight:700;color:var(--brown);margin-bottom:4px}
+.review-cta-text p{font-size:13px;color:var(--muted);line-height:1.6;max-width:320px;margin-bottom:14px}
+.google-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:99px;border:1.5px solid #FBBC04;background:rgba(251,188,4,.09);color:#7a5800;font-size:13.5px;font-weight:700;font-family:var(--font);text-decoration:none;transition:all .18s}
+.google-btn:hover{background:#FBBC04;color:#173D3B;transform:translateY(-1px);box-shadow:0 4px 14px rgba(251,188,4,.28)}
+
+/* ── PARTY SECTION ── */
+.party-card{
+  background:linear-gradient(135deg,#173D3B 0%,#285653 100%);
+  border-radius:var(--rLg);padding:28px 24px;display:flex;
+  align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  box-shadow:var(--shadow-lg);
+}
+.party-text h3{font-family:var(--display);font-size:22px;font-weight:700;color:#fff;margin-bottom:6px}
+.party-text p{font-size:14px;color:rgba(255,255,255,.6);line-height:1.6;max-width:400px}
+.party-emoji{font-size:64px;line-height:1}
+
+/* ── SNACKS CTA CARD ── */
+.snacks-cta-card{
+  background:linear-gradient(135deg,#FBEAE2,#F5DCD2);
+  border:1.5px solid rgba(229,107,85,.2);border-radius:var(--rLg);
+  padding:28px 24px;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;flex-wrap:wrap;
+  box-shadow:0 8px 32px rgba(229,107,85,.12);position:relative;overflow:hidden;
+}
+.snacks-cta-card::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(229,107,85,.07);pointer-events:none;
+}
+.snacks-cta-label{
+  display:inline-block;font-size:10px;font-weight:800;letter-spacing:1.5px;
+  text-transform:uppercase;background:var(--orange);color:#fff;
+  padding:3px 10px;border-radius:99px;margin-bottom:8px;
+}
+.snacks-cta-card h3{font-family:var(--display);font-size:21px;font-weight:700;color:var(--brown);margin-bottom:7px;line-height:1.2}
+.snacks-cta-card p{font-size:13.5px;color:var(--muted);line-height:1.65;max-width:400px}
+.snacks-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.snacks-pills span{
+  font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:99px;
+  background:rgba(23,61,59,.07);border:1px solid rgba(23,61,59,.13);color:var(--brown);
+}
+.snacks-wa-btn{border-color:rgba(23,61,59,.15)!important;color:var(--brown)!important}
+.snacks-wa-btn:hover{border-color:#25D366!important;color:#136843!important;background:rgba(37,211,102,.06)!important}
+.snacks-emojis{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+.se-row{display:flex;gap:10px}
+.se-row span{
+  width:52px;height:52px;border-radius:14px;background:#fff;
+  border:1px solid rgba(23,61,59,.11);display:flex;align-items:center;
+  justify-content:center;font-size:26px;box-shadow:0 4px 12px rgba(23,61,59,.08);
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--brown);color:rgba(255,255,255,.55);
+  text-align:center;padding:24px 16px;font-size:13px;
+}
+footer a{color:rgba(255,255,255,.7);font-weight:600}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:#173D3B;color:#fff;padding:10px 18px;border-radius:12px;
+  font-size:13px;font-weight:500;z-index:600;display:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;
+}
+
+.menu-card--off{opacity:.55;background:rgba(255,255,255,.6)}
+.menu-card--off .mc-name{color:var(--muted)}
+.mc-price--off{color:var(--muted)!important}
+.avail-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:6px}
+.avail-on{background:rgba(27,140,90,.09);border:1px solid rgba(27,140,90,.18);color:#136843}
+.avail-off{background:rgba(120,100,80,.07);border:1px solid rgba(120,100,80,.14);color:var(--muted)}
+.avail-tomorrow{background:rgba(34,158,217,.09);border:1px solid rgba(34,158,217,.2);color:#1a6f9c}
+.closed-tag{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.off-tag{font-size:18px;color:rgba(120,100,80,.3);font-weight:300}
+
+/* ── CLOSED BANNER ── */
+.closed-banner{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:18px 20px;border-radius:var(--rLg);
+  background:linear-gradient(135deg,#173D3B,#4a2316);
+  border:1px solid rgba(229,107,85,.25);
+  margin-bottom:24px;
+}
+.cb-icon{font-size:32px;line-height:1;flex:0 0 auto;margin-top:2px}
+.cb-title{font-family:var(--display);font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
+.cb-sub{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6}
+.cb-wa{
+  display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+  padding:9px 18px;border-radius:99px;border:none;
+  background:#25D366;color:#fff;font-size:13px;font-weight:700;
+  font-family:var(--font);cursor:pointer;text-decoration:none;
+  box-shadow:0 4px 14px rgba(37,211,102,.28);transition:all .18s;
+}
+.cb-wa:hover{background:#1db954;transform:translateY(-1px)}
+
+/* ── PAYMENT STEP (inside cart modal after order) ── */
+.pay-step{padding:4px 0}
+.pay-step-title{font-family:var(--display);font-size:17px;font-weight:700;color:var(--brown);margin-bottom:4px}
+.pay-step-sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.pay-qr-wrap{
+  width:160px;height:160px;background:#fff;border-radius:14px;
+  border:1px solid var(--border);padding:10px;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;box-shadow:0 4px 14px rgba(23,61,59,.08);
+}
+.pay-qr-wrap img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.pay-upi{
+  font-family:monospace;font-size:13px;font-weight:700;
+  background:rgba(229,107,85,.07);border:1px solid rgba(229,107,85,.16);
+  color:var(--orange);padding:7px 16px;border-radius:99px;
+  display:inline-block;margin-bottom:16px;cursor:pointer;
+  transition:background .15s;
+}
+.pay-upi:hover{background:rgba(229,107,85,.12)}
+.pay-actions{display:grid;gap:10px}
+.pay-done-btn{
+  width:100%;padding:13px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,#25D366,#1db954);
+  color:#fff;font-weight:700;font-size:14px;font-family:var(--font);
+  box-shadow:0 6px 18px rgba(37,211,102,.24);transition:all .2s;
+}
+.pay-done-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(37,211,102,.34)}
+.pay-cod-note{
+  text-align:center;padding:12px;border-radius:var(--r);
+  background:rgba(23,61,59,.04);border:1px solid var(--border);
+  font-size:13px;color:var(--muted);line-height:1.5;
+}
+
+/* ── FLOATING WA ── */
+.wa-fab{position:fixed;bottom:22px;right:20px;z-index:300;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#25D366,#1db954);box-shadow:0 6px 24px rgba(37,211,102,.45);display:flex;align-items:center;justify-content:center;font-size:26px;transition:all .2s;text-decoration:none}
+.wa-fab:hover{transform:scale(1.08);box-shadow:0 8px 30px rgba(37,211,102,.55)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .header-text .subtitle{display:none}
+  .header-btns .btn{padding:8px 12px;font-size:12px;gap:5px}
+  .header-text h1{font-size:17px}
+  .form-row{grid-template-columns:1fr}
+  .modal-overlay{padding:0}
+  .modal{width:100%;max-height:100vh;border-radius:22px 22px 0 0}
+  .party-emoji{display:none}
+  .section-title{font-size:22px}
+}
+@media(max-width:400px){
+  .header-btns .btn span,.header-btns .btn-wa{font-size:0}
+  .header-btns .btn{padding:8px 10px}
+}
+
+/* TasteHub promotional popup */
+.promo-overlay{position:fixed;inset:0;z-index:12000;background:rgba(15,35,32,.68);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px}
+.promo-overlay.show{display:flex}
+.promo-card{position:relative;width:min(440px,100%);background:#fff8f0;border-radius:22px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.32);text-align:center;border:1px solid rgba(255,255,255,.5)}
+.promo-top{background:linear-gradient(135deg,#2c1810,#6b3218);color:#fff;padding:25px 24px 22px}
+.promo-kicker{display:inline-block;background:#e8611a;color:#fff;border-radius:99px;padding:5px 12px;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px}
+.promo-top h2{font-family:var(--display);font-size:27px;line-height:1.15;margin-bottom:8px}
+.promo-top p{font-size:13px;line-height:1.6;color:rgba(255,255,255,.8)}
+.promo-content{padding:18px 20px 20px;max-height:58vh;overflow-y:auto}
+.promo-content p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:13px}
+.promo-details{display:grid;gap:7px;text-align:left;background:#fff;border:1px solid var(--border);border-radius:13px;padding:12px;margin-bottom:12px;color:var(--muted);font-size:12px;line-height:1.45}
+.promo-details strong{color:var(--brown);font-size:13px}
+.promo-links{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px}
+.promo-links a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:8px 9px;border-radius:10px;background:rgba(229,107,85,.07);border:1px solid rgba(229,107,85,.15);color:var(--brown);font-size:11.5px;font-weight:700;line-height:1.35}
+.promo-actions{display:grid;gap:9px}
+.promo-action{display:block;padding:12px 16px;border-radius:12px;font-size:13px;font-weight:800;text-decoration:none}
+.promo-action.primary{background:var(--orange);color:#fff}
+.promo-action.secondary{border:1.5px solid var(--border);color:var(--brown);background:#fff}
+.promo-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.17);color:#fff;font-size:21px;line-height:1}
+@media(max-width:420px){.promo-top h2{font-size:24px}.promo-top{padding:24px 18px 19px}}
+
+
+/* Fresh teal & coral theme + responsive promotional banner */
+.tastehub-hero-banner{max-width:960px;margin:22px auto 8px;padding:clamp(24px,5vw,42px);border-radius:24px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(120deg,#173D3B 0%,#28615B 62%,#E56B55 150%);color:#fff;box-shadow:0 14px 34px rgba(23,61,59,.18)}
+.tastehub-banner-copy{max-width:620px;position:relative;z-index:1}.tastehub-banner-kicker{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.5px;color:#FFE2D9;margin-bottom:12px}.tastehub-banner-copy h2{font-family:var(--display);font-size:clamp(25px,4vw,38px);line-height:1.15;margin:0 0 10px;color:#fff}.tastehub-banner-copy p{font-size:14px;line-height:1.65;color:rgba(255,255,255,.88);max-width:540px}.tastehub-banner-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.tastehub-banner-actions a{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:999px;font-size:12.5px;font-weight:800;background:#fff;color:#173D3B}.tastehub-banner-actions a+ a{background:#E56B55;color:#fff;border:1px solid rgba(255,255,255,.25)}.tastehub-banner-art{display:flex;align-items:center;gap:8px;flex-shrink:0}.tastehub-banner-art span{width:72px;height:72px;display:grid;place-items:center;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);font-size:36px;transform:rotate(-5deg)}.tastehub-banner-art span:nth-child(2){transform:translateY(-16px) rotate(5deg)}.tastehub-banner-art span:nth-child(3){transform:rotate(7deg)}
+@media(max-width:640px){.tastehub-hero-banner{margin:14px 12px 6px;align-items:flex-start;padding:24px 20px;border-radius:18px}.tastehub-banner-art{display:none}.tastehub-banner-actions a{flex:1 1 150px}}
+
+/* Four-meal promotional showcase */
+.tastehub-meal-ads{padding:26px 0 12px}
+.tastehub-meal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tastehub-meal-ad{background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.tastehub-meal-art{min-height:116px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#fff0dc,#ffe1c8)}
+.tastehub-meal-ad:nth-child(2) .tastehub-meal-art{background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+.tastehub-meal-ad:nth-child(3) .tastehub-meal-art{background:linear-gradient(135deg,#fff3e0,#ffe0b2)}
+.tastehub-meal-ad:nth-child(4) .tastehub-meal-art{background:linear-gradient(135deg,#e8eaf6,#d1c4e9)}
+.tastehub-meal-copy{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.tastehub-meal-copy h3{font-family:var(--display);font-size:18px;color:var(--brown)}
+.tastehub-meal-copy p{font-size:12.5px;line-height:1.55;color:var(--muted)}
+.tastehub-meal-price{font-size:13px;font-weight:800;color:var(--orange)}
+.tastehub-meal-copy a{margin-top:auto;display:inline-flex;justify-content:center;padding:9px 12px;border-radius:999px;background:#25D366;color:#fff;font-size:12px;font-weight:800}
+.tastehub-google-cta{margin-top:18px;padding:18px 20px;border-radius:18px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.tastehub-google-cta p{font-size:13px;color:var(--muted);line-height:1.5}
+.tastehub-google-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tastehub-google-actions a{padding:10px 14px;border-radius:999px;font-size:12px;font-weight:800;background:#173D3B;color:#fff}
+.tastehub-google-actions a+ a{background:#fff;color:#173D3B;border:1px solid var(--border)}
+@media(max-width:760px){.tastehub-meal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.tastehub-meal-grid{grid-template-columns:1fr}}
+
+
+/* ── READABILITY + CLOUD KITCHEN LAYOUT REFINEMENT ── */
+:root{
+  --cream:#F7F5EF;
+  --brown:#173D35;
+  --orange:#C6533D;
+  --orange2:#E27A62;
+  --muted:#435B54;
+  --border:#D9E2DC;
+  --shadow:0 5px 20px rgba(23,61,53,.08);
+  --shadow-lg:0 12px 32px rgba(23,61,53,.13);
+}
+body{background:#F7F5EF;color:#203A33;font-size:15px;line-height:1.6}
+.wrap{width:min(100% - 32px,1080px);padding:0;margin-inline:auto}
+header{background:#FFFFFF;border-bottom:1px solid #D9E2DC;box-shadow:0 3px 16px rgba(23,61,53,.07)}
+.header-inner{min-height:76px;height:auto;padding:10px 0}
+.header-text h1{font-size:22px;color:#173D35}
+.header-text .subtitle{font-size:13px;color:#435B54}
+.page-nav{background:#173D35;border:0}
+.page-nav-inner{width:min(100% - 32px,1080px);padding:11px 0}
+.page-nav-tab{background:transparent;border:1px solid rgba(255,255,255,.35);color:#FFFFFF;font-size:14px;padding:11px 19px}
+.page-nav-tab:hover,.page-nav-tab.active{background:#FFFFFF;border-color:#FFFFFF;color:#173D35;box-shadow:none}
+.section{padding:42px 0}
+.section-label{font-size:12px;letter-spacing:1.2px;color:#A63E2D;font-weight:800}
+.section-title{font-size:clamp(25px,3vw,32px);color:#173D35;line-height:1.25}
+.section-sub{font-size:15px;color:#435B54;line-height:1.7}
+.tastehub-hero-banner{width:min(100% - 32px,1080px);margin:24px auto 12px;padding:clamp(28px,5vw,52px);background:linear-gradient(120deg,#173D35 0%,#24594D 72%,#397263 100%);border-radius:22px;box-shadow:0 12px 28px rgba(23,61,53,.16)}
+.tastehub-banner-kicker{font-size:12px;color:#FFE3D9;letter-spacing:1.3px}
+.tastehub-banner-copy h2{font-size:clamp(29px,4.2vw,44px);line-height:1.14;max-width:680px}
+.tastehub-banner-copy p{font-size:16px;line-height:1.75;color:#F2F7F3;max-width:590px}
+.tastehub-banner-actions a{font-size:14px;padding:13px 18px;min-height:46px}
+.tastehub-banner-actions a:first-child{background:#FFFFFF;color:#173D35}
+.tastehub-banner-actions a+a{background:#C6533D;color:#FFFFFF}
+.tastehub-meal-ads{padding:34px 0 18px}
+.tastehub-meal-grid{gap:16px}
+.tastehub-meal-ad{border:1px solid #D9E2DC;border-radius:16px;box-shadow:0 4px 16px rgba(23,61,53,.07)}
+.tastehub-meal-art{min-height:132px;background:#F4E9DD;font-size:58px}
+.tastehub-meal-ad:nth-child(2) .tastehub-meal-art{background:#E5EFE7}
+.tastehub-meal-ad:nth-child(3) .tastehub-meal-art{background:#F8EBDD}
+.tastehub-meal-ad:nth-child(4) .tastehub-meal-art{background:#E9EEEA}
+.tastehub-meal-copy{padding:17px;gap:9px}
+.tastehub-meal-copy h3{font-size:21px;color:#173D35}
+.tastehub-meal-copy p{font-size:14px;line-height:1.65;color:#435B54}
+.tastehub-meal-price{font-size:13px;line-height:1.55;color:#A63E2D}
+.tastehub-meal-copy a{font-size:13px;min-height:42px;background:#176B45;color:#FFFFFF;padding:11px 12px}
+.tastehub-google-cta{padding:20px;background:#FFFFFF;border:1px solid #D9E2DC}
+.tastehub-google-cta strong{font-size:17px;color:#173D35}
+.tastehub-google-cta p{font-size:14px;color:#435B54}
+.tastehub-google-actions a{font-size:13px;background:#173D35;color:#FFFFFF;padding:12px 16px}
+.tastehub-google-actions a+a{background:#FFFFFF;color:#173D35;border:1px solid #AABBB1}
+.timing-row,.menu-card,.review-card,.snacks-cta-card,.tastehub-google-cta{box-shadow:var(--shadow)}
+.timing-row-label,.timing-chip,.tab-btn,.page-nav-tab{font-size:13px}
+.timing-row-label{color:#435B54}
+.tab-btn{color:#334F46;border-color:#CBD8D0}
+.tab-btn.active{background:#173D35;border-color:#173D35;color:#FFFFFF;box-shadow:none}
+.menu-card{border-color:#D9E2DC;padding:16px;background:#FFFFFF}
+.mc-name{font-size:15px;color:#203A33}
+.mc-price{font-size:15px;color:#A63E2D}
+.add-btn{background:#F8E8E3;color:#963D2D;font-size:14px;padding:10px 16px}
+.add-btn:hover{background:#A63E2D;color:#FFFFFF}
+.veg-dot{border-color:#176B45;background:#DDF0E4}
+.btn-primary,.order-btn{background:#C6533D;color:#FFFFFF}
+.btn-wa{background:#176B45;color:#FFFFFF}
+.btn-outline{color:#173D35;border-color:#AABBB1}
+.reviews-section{background:#FFFFFF;border-top:1px solid #E2E8E3;border-bottom:1px solid #E2E8E3}
+.review-card{background:#F8F8F4;border-color:#D9E2DC}
+.rc-name{font-size:14px;color:#203A33}
+.rc-time,.rc-text{color:#435B54}
+.rc-text{font-size:14px;line-height:1.7}
+.party-card{background:linear-gradient(120deg,#173D35,#28594D)}
+.party-text p{font-size:15px;color:#E8F0EB}
+.snacks-cta-card{background:linear-gradient(120deg,#F7E9DF,#F3E2D8);border-color:#E7CFC3}
+.snacks-cta-card p{font-size:14px;color:#435B54}
+footer{background:#173D35;color:#E5EEE8;font-size:14px}
+footer a{color:#FFFFFF;text-decoration:underline}
+.promo-card{background:#FFFFFF}
+.promo-top{background:linear-gradient(120deg,#173D35,#28594D)}
+.promo-kicker{background:#C6533D}
+.promo-top p{color:#F2F7F3}
+.promo-content p,.promo-details{color:#435B54}
+.promo-details strong{color:#173D35}
+.promo-links a{background:#F8E8E3;border-color:#E9C9BE;color:#713A2E;font-size:12px}
+.promo-action.primary{background:#C6533D;color:#FFFFFF}
+.promo-action.secondary{color:#173D35}
+.status-banner{background:#FFF3E8;border-color:#E8C5A9;color:#633D28}
+.closed-banner{background:linear-gradient(120deg,#173D35,#28594D);border-color:#C6533D}
+.cb-sub{color:#F2F7F3}
+.cart-fab{background:#173D35}
+.cart-fab .badge{background:#C6533D}
+.form-group label{font-size:13px;color:#334F46}
+.form-group input,.form-group select,.form-group textarea{font-size:15px;color:#203A33;border-color:#B9C9BF}
+.pay-step-sub,.ci-price,.empty-cart{color:#435B54}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 28px)}
+ .header-inner{gap:8px;min-height:68px}
+ .header-btns{gap:6px}
+ .header-btns .btn{padding:9px 11px;font-size:12px}
+ .tastehub-hero-banner{width:calc(100% - 24px);margin:14px 12px 8px;padding:27px 21px}
+ .tastehub-banner-copy h2{font-size:30px}
+ .tastehub-banner-copy p{font-size:15px}
+ .tastehub-meal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .tastehub-meal-copy{padding:13px}
+ .tastehub-meal-copy h3{font-size:19px}
+ .tastehub-meal-copy p{font-size:13px}
+ .tastehub-meal-price{font-size:12px}
+ .section{padding:32px 0}
+ .section-sub{margin-bottom:20px}
+ .menu-card{align-items:flex-start;gap:9px;padding:12px}
+ .mc-img{width:60px;height:60px;flex-basis:60px}
+ .mc-name{font-size:14px}
+ .mc-right{align-self:center}
+}
+@media(max-width:420px){
+ .header-text h1{font-size:17px}
+ .header-btns .btn{font-size:11px;padding:8px 9px}
+ .tastehub-meal-grid{grid-template-columns:1fr}
+ .tastehub-meal-art{min-height:105px}
+ .tastehub-meal-copy{padding:16px}
+ .tastehub-meal-copy p{font-size:14px}
+ .tastehub-meal-price{font-size:13px}
+ .page-nav-inner{width:calc(100% - 24px)}
+ .page-nav-tab{padding:10px 13px;font-size:12px}
+}
+
+</style>
+<link rel="canonical" href="https://vikashpathak-in.github.io/tastehub-website/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TasteHub | Homemade Vegetarian Food in Kannuru, Bengaluru">
+<meta property="og:description" content="TasteHub serves homemade vegetarian food in Kannuru, Bengaluru, including breakfast, snacks, daily meals and party or bulk orders.">
+<meta property="og:url" content="https://vikashpathak-in.github.io/tastehub-website/">
+<meta name="twitter:card" content="summary">
+
+
+</head>
+<body>
+<!-- New Year 2027 countdown and site-specific greeting -->
+<style>
+#ny27-countdown{position:relative;z-index:10000;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#176b50;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center}
+#ny27-countdown strong{font-weight:850;letter-spacing:.02em}
+#ny27-countdown .ny27-clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+#ny27-overlay{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,18,28,.68)}
+#ny27-overlay.ny27-open{display:flex}
+#ny27-card{position:relative;width:min(480px,100%);padding:30px 24px;border-radius:22px;background:#fff;color:#182536;text-align:center;box-shadow:0 22px 70px rgba(0,0,0,.28);font-family:system-ui,sans-serif}
+#ny27-card .ny27-kicker{margin:0 0 8px;color:#176b50;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+#ny27-card h2{margin:0 0 10px;font-size:clamp(30px,7vw,42px);line-height:1.1}
+#ny27-card p{margin:0 auto 18px;max-width:390px;line-height:1.65;color:#465365}
+#ny27-card .ny27-tag{font-weight:700;color:#176b50}
+#ny27-close{border:0;border-radius:999px;padding:11px 22px;background:#176b50;color:#fff;font-weight:750;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){#ny27-card{animation:ny27-pop .35s ease-out}@keyframes ny27-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}}
+</style>
+<div id="ny27-countdown" role="status" aria-live="polite">
+ <strong>🎉 Happy New Year 2027</strong>
+ <span id="ny27-message">New Year countdown</span>
+ <span class="ny27-clock" id="ny27-clock">Loading…</span>
+</div>
+<div id="ny27-overlay" role="dialog" aria-modal="true" aria-labelledby="ny27-title">
+ <div id="ny27-card">
+  <p class="ny27-kicker">TasteHub wishes you</p>
+  <h2 id="ny27-title">Happy New Year 2027! 🎉</h2>
+  <p class="ny27-tag">Fresh beginnings, warm meals and happy moments.</p>
+  <p>Wishing you a year filled with good health, delicious food and joyful moments with your loved ones.</p>
+  <button id="ny27-close" type="button">Thank you</button>
+ </div>
+</div>
+<script>
+(function(){
+ const target=Date.parse('2027-01-01T00:00:00+05:30');
+ const popupStart=Date.parse('2027-01-01T08:00:00+05:30');
+ const popupEnd=Date.parse('2027-01-02T00:00:00+05:30');
+ const clock=document.getElementById('ny27-clock'),message=document.getElementById('ny27-message'),overlay=document.getElementById('ny27-overlay'),close=document.getElementById('ny27-close');
+ if(!clock||!message||!overlay||!close)return;
+ const storageKey='ny27_popup_seen_tastehub_20270101';
+ function tick(){
+  const now=Date.now(),diff=target-now;
+  if(diff>0){
+   const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
+   message.textContent='The new year begins in';
+   clock.textContent=d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m '+String(sec).padStart(2,'0')+'s';
+  }else{message.textContent='Wishing you a bright and successful year!';clock.textContent='2027 is here ✨';}
+  if(now>=popupStart&&now<popupEnd){let seen=false;try{seen=localStorage.getItem(storageKey)==='1'}catch(e){}if(!seen)overlay.classList.add('ny27-open');}
+ }
+ function dismiss(){overlay.classList.remove('ny27-open');try{localStorage.setItem(storageKey,'1')}catch(e){}}
+ close.addEventListener('click',dismiss);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('ny27-open'))dismiss()});
+ tick();setInterval(tick,1000);
+})();
+</script>
+
+
+<!-- TasteHub daily greeting popup -->
+<div class="promo-overlay" id="tasteHubPromo" role="dialog" aria-modal="true" aria-labelledby="tasteHubPromoTitle">
+  <div class="promo-card">
+    <div class="promo-top" id="tasteHubPromoTop">
+      <button class="promo-close" type="button" aria-label="Close popup" onclick="closeTasteHubPromo()">×</button>
+      <div id="tasteHubGreetingIcon" style="font-size:34px;letter-spacing:8px;margin-bottom:10px" aria-hidden="true">☀️</div>
+      <div class="promo-kicker">TasteHub welcomes you</div>
+      <h2 id="tasteHubPromoTitle">Good Morning!</h2>
+      <p id="tasteHubGreetingLine">Wishing you a happy and refreshing day.</p>
+    </div>
+    <div class="promo-content">
+      <p id="tasteHubGreetingMessage">Explore fresh, hygienic, 100% vegetarian homemade food, prepared with care in Kannuru, Bengaluru.</p>
+      <div class="promo-details">
+        <strong>🍽️ TasteHub – Homemade Vegetarian Food</strong>
+        <span>🌅 Breakfast: 6 AM–10 AM</span>
+        <span>☀️ Lunch: 12 PM–2 PM</span>
+        <span>🍿 Snacks: 3 PM–6 PM (Please order before 4 PM)</span>
+        <span>🌙 Dinner: 7 PM–9 PM</span>
+        <span>🎉 Party &amp; Bulk Orders · 📦 Monthly Tiffin Subscriptions</span>
+      </div>
+      <div class="promo-links">
+        <a href="https://wa.me/c/919632035612" target="_blank" rel="noopener">📋 View Food Catalogue</a>
+        <a href="https://whatsapp.com/channel/0029VbBlrNaHltYEAdeeOA25" target="_blank" rel="noopener">📢 Follow WhatsApp Channel</a>
+        <a href="https://chat.whatsapp.com/KL7nnhmc2nbIgSyfYQBkv5" target="_blank" rel="noopener">👥 Join WhatsApp Community</a>
+        <a href="https://wa.me/919632035612" target="_blank" rel="noopener">💬 Contact / Order on WhatsApp</a>
+      </div>
+      <div class="promo-actions">
+        <a id="tasteHubPromoAction" class="promo-action primary" href="#menu-section" onclick="closeTasteHubPromo()">Explore Today’s Menu</a>
+        <button class="promo-action secondary" type="button" onclick="closeTasteHubPromo()">Close</button>
+      </div>
+      <div style="font-family:var(--display);font-weight:700;color:var(--orange);margin-top:14px">Homemade with Care · Team TasteHub</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="logo-wrap" id="logoWrap">
+        <img src="logo.png" alt="TasteHub" onerror="this.remove();document.getElementById('logoWrap').innerHTML='<div class=logo-fallback>TH</div>'">
+      </div>
+      <div class="header-text">
+        <h1>TasteHub 🍽</h1>
+        <div class="subtitle">Fresh homemade food · Kannuru</div>
+      </div>
+    </div>
+    <div class="header-btns">
+      <a class="btn btn-wa" href="https://chat.whatsapp.com/KL7nnhmc2nbIgSyfYQBkv5" target="_blank">
+        💬 WhatsApp
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ── TOP NAV TABS ── -->
+<nav class="page-nav">
+  <div class="page-nav-inner">
+    <a class="page-nav-tab active" href="daily-menu.html">Daily Menu</a>
+    <a class="page-nav-tab" href="party.html">Party Order</a>
+    <a class="page-nav-tab" href="snacks.html">Homemade Snacks</a>
+    <a class="page-nav-tab" href="subscriptions.html">Meal Subscriptions</a>
+    <a class="page-nav-tab" href="track-order.html">Track Order</a>
+  </div>
+</nav>
+
+<!-- Premium Homemade Kitchen homepage hero -->
+<style>
+.tastehub-premium-hero{max-width:960px;margin:24px auto 8px;padding:clamp(24px,5vw,46px);border-radius:24px;background:linear-gradient(125deg,#fffaf2 0%,#f4e9d9 58%,#e7d4bd 100%);border:1px solid rgba(92,61,46,.13);display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:24px;overflow:hidden;box-shadow:0 14px 38px rgba(92,61,46,.09)}
+.tastehub-premium-copy{min-width:0}.tastehub-premium-kicker{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:#e9f0e7;color:#285a43;font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;margin-bottom:16px}
+.tastehub-premium-copy h2{font-family:var(--display);font-size:clamp(30px,4.4vw,47px);line-height:1.12;color:#493326;margin:0 0 13px;letter-spacing:-.7px}
+.tastehub-premium-copy h2 em{color:#b86643;font-style:normal}
+.tastehub-premium-copy p{max-width:500px;color:#725b4b;font-size:14px;line-height:1.75}
+.tastehub-premium-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tastehub-premium-actions a{display:inline-flex;justify-content:center;align-items:center;padding:12px 18px;border-radius:99px;background:#285a43;color:#fff;font-size:13px;font-weight:750}
+.tastehub-premium-actions a+ a{background:#fff;color:#493326;border:1px solid rgba(92,61,46,.2)}
+.tastehub-premium-art{min-height:260px;display:grid;place-items:center;position:relative}
+.tastehub-premium-plate{width:min(270px,75vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fffdf8 0 48%,#e7d6bd 49% 53%,#fffaf1 54% 65%,#d8c2a3 66% 69%,#fff8eb 70%);box-shadow:0 18px 38px rgba(92,61,46,.17);font-size:clamp(94px,13vw,145px);transform:rotate(-8deg)}
+.tastehub-premium-note{position:absolute;right:0;bottom:12px;padding:12px 15px;border-radius:14px;background:#fff;color:#285a43;box-shadow:0 8px 24px rgba(92,61,46,.13);font-size:12px;font-weight:800;line-height:1.45}
+.tastehub-trust-row{max-width:960px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+.tastehub-trust-row span{padding:8px 12px;border-radius:99px;background:#fff;border:1px solid var(--border);color:#49645a;font-size:11.5px;font-weight:700}
+@media(max-width:640px){.tastehub-premium-hero{margin:14px 12px 6px;grid-template-columns:1fr;gap:8px;padding:25px 21px}.tastehub-premium-art{min-height:190px}.tastehub-premium-plate{width:190px}.tastehub-premium-note{right:3px;bottom:0}.tastehub-trust-row{padding:0 12px}}
+</style>
+<section class="tastehub-premium-hero" aria-label="TasteHub homemade vegetarian meals">
+ <div class="tastehub-premium-copy">
+  <span class="tastehub-premium-kicker">🌿 Freshly made in Kannuru</span>
+  <h2>Homemade food.<br><em>Made with care.</em></h2>
+  <p>Enjoy comforting vegetarian meals prepared fresh for your day. From breakfast to dinner, TasteHub brings homestyle goodness to your neighbourhood in Kannuru, Bengaluru.</p>
+  <div class="tastehub-premium-actions"><a href="#menu-section">Explore today’s menu</a><a href="subscriptions.html">View meal plans</a></div>
+ </div>
+ <div class="tastehub-premium-art" aria-hidden="true"><div class="tastehub-premium-plate">🍲</div><div class="tastehub-premium-note">100% Vegetarian<br>Homemade with care</div></div>
+</section>
+<div class="tastehub-trust-row" aria-label="TasteHub highlights"><span>🥬 100% Vegetarian</span><span>🏡 Homemade meals</span><span>📍 Kannuru, Bengaluru</span><span>💚 Made fresh with care</span></div>
+
+<!-- Common ordering reminder for all menu categories -->
+<section class="section" aria-label="Ordering reminder" style="padding-bottom:0">
+  <div class="wrap">
+  </div>
+</section>
+
+<!-- Live daily menu loaded from the same Google Sheets API used by TasteHub Admin -->
+<section id="menu-section" class="section" aria-labelledby="today-menu-title">
+  <div class="wrap">
+    <p class="section-label">Fresh homemade food</p>
+    <h2 class="section-title" id="today-menu-title">Our Menu</h2>
+    <p class="section-sub" id="menuOrderReminder">Ordering availability is updated with today’s menu. Please check the availability shown under each meal before ordering.</p>
+    <div class="menu-grid" id="liveMenuGrid" aria-live="polite">
+      <p class="section-sub">Loading today's menu...</p>
+    </div>
+
+  </div>
+</section>
+<button class="cart-fab" id="menuCartFab" type="button" onclick="openMenuCart()">🛒 View Cart <span class="badge" id="menuCartCount">0</span></button>
+<div class="modal-overlay" id="menuCartOverlay" onclick="if(event.target===this)closeMenuCart()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="menuCartTitle">
+    <div class="modal-head"><h3 id="menuCartTitle">Your Order</h3><button class="close-btn" type="button" onclick="closeMenuCart()" aria-label="Close cart">×</button></div>
+    <div class="modal-body" id="menuCartBody"></div>
+  </div>
+</div>
+<iframe name="tasteHubOrderFrame" id="tasteHubOrderFrame" title="TasteHub order submission" style="display:none"></iframe>
+<script>
+const TASTE_MENU_API = "https://script.google.com/macros/s/AKfycbw9-76VMjCdoxDoVP1cR8a9FahAoDApO47zPqpE8aSMN1os0KR6S-JszGnNTX_j4CJJ/exec";
+const TASTE_WA = "919632035612";
+let tasteMenuItems = [];
+const tasteMenuCart = new Map();
+const tasteEscape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const tasteAvailable = value => value === true || value === 1 || ["true","yes","1","available","on"].includes(String(value ?? "").trim().toLowerCase());
+
+async function loadTasteHubLiveMenu() {
+  const grid = document.getElementById("liveMenuGrid");
+  const meals = [
+    {key:"breakfast",label:"Breakfast",icon:"🌅"},
+    {key:"lunch",label:"Lunch",icon:"🍛"},
+    {key:"snacks",label:"Snacks",icon:"🥣"},
+    {key:"dinner",label:"Dinner",icon:"🍽️"}
+  ];
+  try {
+    const response = await fetch(TASTE_MENU_API, {cache:"no-store"});
+    if (!response.ok) throw new Error("Menu service returned " + response.status);
+    const menu = await response.json();
+    if (!menu || typeof menu !== "object") throw new Error("Invalid menu response");
+    const nextItems = [];
+    meals.forEach(meal => {
+      const rows = Array.isArray(menu[meal.key]?.items) ? menu[meal.key].items : [];
+      rows.forEach((item, rowIndex) => {
+        if (!item) return;
+        const name = String(item.name || "").trim();
+        if (!name) return;
+        const price = Number(String(item.price ?? "").replace(/[^0-9.]/g, ""));
+        const id = meal.key + "-" + rowIndex;
+        const available = tasteAvailable(item.available);
+        const tomorrowBreakfast = meal.key === "breakfast" && (item.tomorrow === true || ["true","yes","1"].includes(String(item.tomorrow ?? "").trim().toLowerCase()));
+        nextItems.push({id, row:Number(item.row || 0), meal:meal.label, icon:meal.icon, name, quantity:String(item.quantity || "").trim(), price:Number.isFinite(price) ? price : 0, available, tomorrow:tomorrowBreakfast, orderable:available || tomorrowBreakfast});
+      });
+    });
+    // Hide unavailable items and place "Extra ..." options underneath their matching main dish.
+    const visibleItems = nextItems.filter(item => item.orderable);
+    const extras = visibleItems.filter(item => /^extra\s+/i.test(item.name));
+    const mains = visibleItems.filter(item => !/^extra\s+/i.test(item.name));
+    const extraParent = new Map();
+    extras.forEach(extra => {
+      const base = extra.name.replace(/^extra\s+/i, "").trim().toLowerCase();
+      const parent = mains.find(main => main.meal === extra.meal && (main.name.toLowerCase().includes(base) || base.includes(main.name.toLowerCase())));
+      if (parent) {
+        if (!extraParent.has(parent.id)) extraParent.set(parent.id, []);
+        extraParent.get(parent.id).push(extra);
+      } else {
+        mains.push(extra);
+      }
+    });
+    mains.sort((a, b) => meals.findIndex(m => m.label === a.meal) - meals.findIndex(m => m.label === b.meal) || b.row - a.row);
+    tasteMenuItems = visibleItems;
+    const menuSection = document.getElementById("menu-section");
+    menuSection.hidden = false;
+    const renderMenuCard = (item, isExtra = false) => {
+      const qty = tasteMenuCart.get(item.id) || 0;
+      const control = qty ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">+</button></div>' : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+item.id+'\',1)">Add to Cart</button>';
+      return '<article class="menu-card'+(isExtra?' menu-addon':'')+'"><div class="mc-img" aria-hidden="true">'+item.icon+'</div><div class="mc-left"><div class="mc-top">'+(isExtra?'<span class="addon-label">ADD-ON</span>':'<span class="veg-dot"></span>')+'<span class="mc-name">'+tasteEscape(item.name+(item.quantity?' · '+item.quantity:''))+'</span></div><div class="mc-price">₹'+tasteEscape(item.price)+'</div><p class="section-sub" style="margin:5px 0 0">Available today</p></div><div class="mc-right" id="taste-control-'+item.id+'">'+control+'</div></article>';
+    };
+    grid.innerHTML = mains.length ? meals.map(meal => {
+      const items = mains.filter(item => item.meal === meal.label);
+      if (!items.length) return "";
+      const cards = items.map(item => renderMenuCard(item) + (extraParent.get(item.id) || []).map(extra => renderMenuCard(extra, true)).join("")).join("");
+      return '<section class="meal-group" aria-label="'+meal.label+' menu"><div class="meal-group-head"><span class="meal-group-icon" aria-hidden="true">'+meal.icon+'</span><h3 class="meal-group-title">'+meal.label+'</h3><span class="meal-group-count">'+items.length+' '+(items.length===1?'item':'items')+'</span></div>'+cards+'</section>';
+    }).join("") : '<p class="section-sub">No items are currently marked available. Please check back soon.</p>';
+    updateTasteCartButton();
+  } catch (error) {
+    console.error("TasteHub menu load failed:", error);
+    document.getElementById("menu-section").hidden = false;
+    grid.innerHTML = '<p class="section-sub">Unable to load today\'s menu right now. Please contact us on WhatsApp to confirm availability.</p>';
+  }
+}
+
+function changeTasteQty(id, delta) {
+  const next = Math.max(0, (tasteMenuCart.get(id) || 0) + delta);
+  if (next) tasteMenuCart.set(id, next); else tasteMenuCart.delete(id);
+  const item = tasteMenuItems.find(x => x.id === id);
+  const control = document.getElementById("taste-control-" + id);
+  if (item && control && item.orderable) {
+    control.innerHTML = next
+      ? '<div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+next+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div>'
+      : '<button class="add-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">Add to Cart</button>';
+  }
+  updateTasteCartButton();
+  if (document.getElementById("menuCartOverlay").classList.contains("open")) renderTasteCart();
+}
+function tasteCartSummary() {
+  let count = 0, total = 0;
+  tasteMenuCart.forEach((qty,id) => { const item=tasteMenuItems.find(x=>x.id===id); if(item){count+=qty;total+=qty*item.price;} });
+  return {count,total};
+}
+function updateTasteCartButton() {
+  const {count}=tasteCartSummary(), fab=document.getElementById("menuCartFab");
+  document.getElementById("menuCartCount").textContent=count;
+  fab.classList.toggle("show", count>0);
+}
+function openMenuCart() {
+  document.getElementById("menuCartOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
+  renderTasteCart();
+}
+function closeMenuCart() {
+  document.getElementById("menuCartOverlay").classList.remove("open");
+  document.body.style.overflow="";
+}
+function renderTasteCart() {
+  const body=document.getElementById("menuCartBody"), {count,total}=tasteCartSummary();
+  if(!count){body.innerHTML='<div class="empty-cart"><div class="ec-icon">🛒</div><p>Your cart is empty.</p></div>';return;}
+  const rows=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{
+    const item=tasteMenuItems.find(x=>x.id===id); if(!item)return "";
+    return '<div class="cart-item"><div><div class="ci-name">'+tasteEscape(item.meal+' · '+item.name+(item.quantity?' · '+item.quantity:''))+'</div><div class="ci-price">₹'+item.price+' each · ₹'+(item.price*qty)+'</div></div><div class="qty-ctrl"><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',-1)">−</button><span class="q-num">'+qty+'</span><button class="q-btn" type="button" onclick="changeTasteQty(\''+id+'\',1)">+</button></div></div>';
+  }).join("");
+  body.innerHTML='<div class="cart-list">'+rows+'</div><div class="cart-total"><span class="ct-label">Order total</span><span class="ct-amt">₹'+total+'</span></div><form class="order-form" onsubmit="submitTasteOrder(event)"><div class="form-row"><div class="form-group"><label for="tasteName">Name *</label><input id="tasteName" required autocomplete="name" placeholder="Your name"></div><div class="form-group"><label for="tastePhone">Phone *</label><input id="tastePhone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"></div></div><div class="form-group"><label for="tasteAddress">Address / Flat number *</label><input id="tasteAddress" required autocomplete="street-address" placeholder="Enter your flat number, block and society"></div><div class="form-group"><label for="tasteNotes">Notes</label><textarea id="tasteNotes" rows="2" placeholder="Any special instructions"></textarea></div><button class="order-btn" id="tasteSubmitButton" type="submit">Submit order</button><p id="tasteOrderStatus" class="section-sub" aria-live="polite" style="margin:0"></p></form>';
+}
+async function submitTasteOrder(event) {
+  event.preventDefault();
+  const name=document.getElementById("tasteName").value.trim();
+  const phone=document.getElementById("tastePhone").value.trim();
+  const digits=phone.replace(/\D/g,"");
+  if(!name || !(digits.length===10 || (digits.length===12 && digits.startsWith("91")))){alert("Please enter your name and a valid 10-digit Indian mobile number.");return;}
+  const address=document.getElementById("tasteAddress").value.trim();
+  const notes=document.getElementById("tasteNotes").value.trim();
+  if(!address){alert("Please enter your address or flat number.");document.getElementById("tasteAddress").focus();return;}
+  const {count,total}=tasteCartSummary();
+  const lines=Array.from(tasteMenuCart.entries()).map(([id,qty])=>{const item=tasteMenuItems.find(x=>x.id===id);return item?item.meal+': '+item.name+(item.quantity?' ('+item.quantity+')':'')+' × '+qty+' = ₹'+(item.price*qty):'';}).filter(Boolean).join("\n");
+  const status=document.getElementById("tasteOrderStatus");
+  const submitButton=document.getElementById("tasteSubmitButton");
+  submitButton.disabled=true;
+  submitButton.textContent="Submitting order…";
+  status.textContent="Sending your order to TasteHub…";
+  // Open the WhatsApp tab during the click gesture so mobile browsers do not block it.
+  const whatsappTab=window.open("about:blank","_blank");
+  const payload={action:"createOrder",customerName:name,mobile:phone,itemsOrdered:lines,quantity:String(count),totalAmount:total,address:address,deliveryOption:"DigiDelivery",notes:notes};
+  try {
+    const response=await fetch(TASTE_MENU_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    const result=await response.json();
+    if(!response.ok || !result || result.success!==true) throw new Error(result && result.error ? result.error : "Order could not be saved.");
+    const message="Hello TasteHub, I have placed an order.\n\nOrder reference: "+result.orderId+"\nName: "+name+"\nPhone: "+phone+"\nAddress: "+address+
+      "\n\nItems:\n"+lines+"\n\nTotal items: "+count+"\nOrder total: ₹"+total+(notes?"\nInstructions: "+notes:"")+
+      "\n\nPlease review and confirm my order. Thank you.";
+    const whatsappUrl="https://wa.me/919632035612?text="+encodeURIComponent(message);
+    if(whatsappTab && !whatsappTab.closed) whatsappTab.location.href=whatsappUrl;
+    else window.location.href=whatsappUrl;
+    status.textContent="Order saved. Reference: "+result.orderId+". WhatsApp is opening so you can send the order details to TasteHub.";
+    submitButton.textContent="Order submitted";
+    tasteMenuCart.clear();
+    updateTasteCartButton();
+  } catch(error) {
+    if(whatsappTab && !whatsappTab.closed) whatsappTab.close();
+    console.error("TasteHub order submission failed:",error);
+    status.textContent="Order was not confirmed as saved. Please try again or contact TasteHub. "+(error.message||"");
+    submitButton.disabled=false;
+    submitButton.textContent="Try submitting again";
+  }
+}
+window.addEventListener("message",function(event){
+  const frame=document.getElementById("tasteHubOrderFrame");
+  if(event.source!==frame.contentWindow || !event.data || event.data.type!=="tastehub-order") return;
+  const status=document.getElementById("tasteOrderStatus");
+  const submitButton=document.getElementById("tasteSubmitButton");
+  if(status) status.textContent=event.data.success ? "Order received by TasteHub. We will review it and contact you to confirm the order and delivery." : "We could not record the order automatically. Please contact TasteHub to confirm whether it was received.";
+  if(submitButton){submitButton.disabled=false;submitButton.textContent="Submit order & continue to WhatsApp";}
+});
+loadTasteHubLiveMenu();
+setInterval(loadTasteHubLiveMenu, 60 * 1000);
+</script>
+
+<!-- Floating sidebar shortcuts -->
+<nav class="tastehub-floating-links" aria-label="TasteHub quick links">
+ <a class="tastehub-side-link tastehub-blog-link" href="./blogs.html" aria-label="Open TasteHub blog">📝 Blog</a>
+ <a class="tastehub-side-link tastehub-whatsapp-link" href="https://whatsapp.com/channel/0029VbBlrNaHltYEAdeeOA25" target="_blank" rel="noopener noreferrer" aria-label="Follow TasteHub on WhatsApp">● WhatsApp</a>
+</nav>
+<style>
+.tastehub-floating-links{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:9999;display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.tastehub-side-link{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:999px;color:#fff;text-decoration:none;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 4px 16px #0003;white-space:nowrap}
+.tastehub-blog-link{background:#173D3B}
+.tastehub-whatsapp-link{background:#168447}
+.tastehub-side-link:hover{filter:brightness(1.08);transform:translateX(-2px)}
+@media(max-width:600px){.tastehub-floating-links{right:8px;top:auto;bottom:16px;transform:none;gap:7px}.tastehub-side-link{padding:10px 12px;font-size:12px}}
+</style>
+
+<script id="tastehub-pwa-update-prompt">
+(function(){
+ if(!('serviceWorker'in navigator))return;
+ let asked=false;
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+   function ask(){
+    if(asked||!reg.waiting||!navigator.serviceWorker.controller)return;
+    asked=true;
+    if(window.confirm('A new TasteHub app update is available. Update now? The app will reload when ready.')){
+     const w=reg.waiting;w.postMessage('SKIP_WAITING');
+     w.addEventListener('statechange',function(){if(w.state==='activated')location.reload()});
+    }else asked=false;
+   }
+   ask();
+   reg.addEventListener('updatefound',function(){
+    const w=reg.installing;if(!w)return;
+    w.addEventListener('statechange',function(){if(w.state==='installed')ask()});
+   });
+   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')reg.update().catch(function(){});});
+  }).catch(function(e){console.warn('TasteHub update check failed',e)});
+ });
+})();
+</script>
+
+<script id="tastehub-daily-greeting-v2">
+(function(){
+ const overlay=document.getElementById('tasteHubPromo');
+ if(!overlay)return;
+ const now=new Date(),hour=now.getHours();
+ const title=document.getElementById('tasteHubPromoTitle');
+ const line=document.getElementById('tasteHubGreetingLine');
+ const message=document.getElementById('tasteHubGreetingMessage');
+ const icon=document.getElementById('tasteHubGreetingIcon');
+ const action=document.getElementById('tasteHubPromoAction');
+ let greeting;
+ if(hour>=5&&hour<11) greeting={title:'Good Morning! ☀️',line:'Start your day with a fresh homemade breakfast.',message:'Breakfast is served from 6 AM to 10 AM. Check today’s menu and order your favourite vegetarian meal.',icon:'🌅'};
+ else if(hour>=11&&hour<15) greeting={title:'Good Afternoon! 🍛',line:'A comforting homemade lunch is waiting for you.',message:'Lunch is served from 12 PM to 2 PM. Snacks are available from 3 PM to 6 PM. Check today’s menu for availability.',icon:'☀️'};
+ else greeting={title:'Good Evening! 🌙',line:'Make your evening delicious with TasteHub.',message:'Snacks are served from 3 PM to 6 PM and dinner from 7 PM to 9 PM. Check today’s menu and order while available.',icon:'🍽️'};
+ title.textContent=greeting.title;line.textContent=greeting.line;message.textContent=greeting.message;icon.textContent=greeting.icon;
+ action.textContent='View Today’s Menu';
+ const close=function(){overlay.style.display='none';overlay.setAttribute('aria-hidden','true');};
+ window.closeTasteHubPromo=close;
+ overlay.querySelectorAll('.promo-close,.promo-action.secondary').forEach(el=>el.addEventListener('click',close));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.style.display!=='none')close()});
+ const key='tastehub_daily_greeting_'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ let shown=false;try{shown=localStorage.getItem(key)==='1'}catch(e){}
+ if(!shown){
+  setTimeout(()=>{overlay.style.display='flex';overlay.setAttribute('aria-hidden','false');try{localStorage.setItem(key,'1')}catch(e){}},1200);
+ }
+})();
+</script>
+</body></html>
