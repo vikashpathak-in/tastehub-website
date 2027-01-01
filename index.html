@@ -1026,4 +1026,33 @@ setInterval(loadTasteHubLiveMenu, 60 * 1000);
  });
 })();
 </script>
+
+<script id="tastehub-daily-greeting-v2">
+(function(){
+ const overlay=document.getElementById('tasteHubPromo');
+ if(!overlay)return;
+ const now=new Date(),hour=now.getHours();
+ const title=document.getElementById('tasteHubPromoTitle');
+ const line=document.getElementById('tasteHubGreetingLine');
+ const message=document.getElementById('tasteHubGreetingMessage');
+ const icon=document.getElementById('tasteHubGreetingIcon');
+ const action=document.getElementById('tasteHubPromoAction');
+ let greeting;
+ if(hour>=5&&hour<11) greeting={title:'Good Morning! ☀️',line:'Start your day with a fresh homemade breakfast.',message:'Breakfast is served from 6 AM to 10 AM. Check today’s menu and order your favourite vegetarian meal.',icon:'🌅'};
+ else if(hour>=11&&hour<15) greeting={title:'Good Afternoon! 🍛',line:'A comforting homemade lunch is waiting for you.',message:'Lunch is served from 12 PM to 2 PM. Snacks are available from 3 PM to 6 PM. Check today’s menu for availability.',icon:'☀️'};
+ else greeting={title:'Good Evening! 🌙',line:'Make your evening delicious with TasteHub.',message:'Snacks are served from 3 PM to 6 PM and dinner from 7 PM to 9 PM. Check today’s menu and order while available.',icon:'🍽️'};
+ title.textContent=greeting.title;line.textContent=greeting.line;message.textContent=greeting.message;icon.textContent=greeting.icon;
+ action.textContent='View Today’s Menu';
+ const close=function(){overlay.style.display='none';overlay.setAttribute('aria-hidden','true');};
+ window.closeTasteHubPromo=close;
+ overlay.querySelectorAll('.promo-close,.promo-action.secondary').forEach(el=>el.addEventListener('click',close));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.style.display!=='none')close()});
+ const key='tastehub_daily_greeting_'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ let shown=false;try{shown=localStorage.getItem(key)==='1'}catch(e){}
+ if(!shown){
+  setTimeout(()=>{overlay.style.display='flex';overlay.setAttribute('aria-hidden','false');try{localStorage.setItem(key,'1')}catch(e){}},1200);
+ }
+})();
+</script>
 </body></html>
