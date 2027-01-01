@@ -1175,25 +1175,7 @@ function getInvoiceDocument(inv) {
     <tr><td>Balance Due</td><td>₹${Number(inv.balanceDue || 0).toFixed(2)}</td></tr>
     <tr><td>Payment Status</td><td>${escapeHtml(inv.paymentStatus || "Pending")}</td></tr></table>
     <p class="footer">Thank you for ordering from TasteHub.</p></div>
-<script>
-(()=>{
- let installEvent=null;
- const button=document.createElement('button');
- button.id='tastehub-admin-install';
- button.type='button';
- button.textContent='Install Admin App';
- button.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;background:#173D3B;color:#fff;border:0;border-radius:999px;padding:12px 16px;font:700 13px DM Sans,system-ui,sans-serif;box-shadow:0 5px 18px rgba(0,0,0,.2);';
- document.body.appendChild(button);
- const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- if(isStandalone) button.remove();
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event;button.style.display='block';});
- button.addEventListener('click',async()=>{
-   if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;button.remove();}
-   else {alert('To install TasteHub Admin, open this page in Chrome, tap the three-dot menu, then choose Install app or Add to Home screen.');}
- });
- window.addEventListener('appinstalled',()=>button.remove());
-})();
-</script>
+
 </body></html>`;
 }
 
@@ -1380,6 +1362,29 @@ async function callApi(payload) {
     return { success: false, error: "Network error" };
   }
 }
+</script>
+
+<script>
+(()=>{
+ if('serviceWorker' in navigator){
+   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Admin app service worker registration failed',err)));
+ }
+ let installEvent=null;
+ const button=document.createElement('button');
+ button.id='tastehub-admin-install';
+ button.type='button';
+ button.textContent='Install Admin App';
+ button.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;background:#173D3B;color:#fff;border:0;border-radius:999px;padding:12px 16px;font:700 13px DM Sans,system-ui,sans-serif;box-shadow:0 5px 18px rgba(0,0,0,.2);';
+ document.body.appendChild(button);
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(standalone) button.remove();
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event;button.style.display='block';});
+ button.addEventListener('click',async()=>{
+   if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;button.remove();}
+   else {alert('Open this page in Chrome, tap the three-dot menu, then choose Install app. If Install app is unavailable, use Add to Home screen.');}
+ });
+ window.addEventListener('appinstalled',()=>button.remove());
+})();
 </script>
 </body>
 </html>
