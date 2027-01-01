@@ -1084,4 +1084,26 @@ setInterval(loadTasteHubLiveMenu, 60 * 1000);
  }
 })();
 </script>
+<script id="tastehub-install-app">
+(function(){
+ let installPrompt=null;
+ const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;showInstallButton();});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;const b=document.getElementById('tastehubInstallBtn');if(b)b.remove();});
+ function showInstallButton(){
+  if(isInstalled())return;
+  const host=document.querySelector('.header-btns');
+  if(!host||document.getElementById('tastehubInstallBtn'))return;
+  const b=document.createElement('button');b.id='tastehubInstallBtn';b.type='button';b.textContent='Install App';
+  b.style.cssText='border:0;border-radius:10px;padding:10px 12px;background:#173D35;color:#fff;font:700 12px DM Sans,system-ui,sans-serif;white-space:nowrap';
+  b.addEventListener('click',async()=>{
+   if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.remove();}
+   else alert('To install TasteHub, open this page in Chrome, tap the three-dot menu, then choose Install app or Add to Home screen.');
+  });
+  host.appendChild(b);
+ }
+ document.addEventListener('DOMContentLoaded',showInstallButton);window.addEventListener('load',showInstallButton);
+})();
+</script>
+
 </body></html>
