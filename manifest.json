@@ -1,17 +1,30 @@
 {
-  "id":"./",
-  "name":"TasteHub",
-  "short_name":"TasteHub",
-  "description":"Homemade vegetarian meals, snacks and tiffin subscriptions in Kannuru, Bengaluru.",
-  "start_url":"./?source=pwa",
-  "scope":"./",
-  "display":"standalone",
-  "orientation":"portrait",
-  "background_color":"#FAF7F2",
-  "theme_color":"#E56B55",
-  "categories":["food","lifestyle"],
-  "icons":[
-    {"src":"./logo.png?v=3","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./logo.png?v=3","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  "id": "./",
+  "name": "TasteHub Customer",
+  "short_name": "TasteHub",
+  "description": "Browse homemade vegetarian meals and place TasteHub orders in Kannuru, Bengaluru.",
+  "start_url": "./?source=customer-app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F2",
+  "theme_color": "#E56B55",
+  "categories": [
+    "food",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./logo.png?v=4",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
